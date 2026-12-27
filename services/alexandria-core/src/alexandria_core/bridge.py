@@ -44,6 +44,15 @@ def main(argv: list[str] | None = None) -> int:
     p_approve = sub.add_parser("set-status")
     p_approve.add_argument("--id", required=True)
     p_approve.add_argument("--status", required=True)
+    p_approve.add_argument("--reason", default=None)
+    p_approve.add_argument("--superseded-by", default=None)
+
+    p_export = sub.add_parser("export")
+    p_export.add_argument("--output", required=True)
+    p_export.add_argument("--kb", default=None)
+
+    p_import = sub.add_parser("import")
+    p_import.add_argument("--input", required=True)
 
     p_fb = sub.add_parser("feedback")
     p_fb.add_argument("--id", required=True)
@@ -108,8 +117,17 @@ def main(argv: list[str] | None = None) -> int:
             )
             output = {"count": len(hits), "results": [h.to_dict(summary_only=True) for h in hits]}
         elif args.command == "set-status":
-            doc = store.update_status(args.id, args.status)
+            doc = store.update_status(
+                args.id,
+                args.status,
+                reason=args.reason,
+                superseded_by=args.superseded_by,
+            )
             output = {"document": doc.to_dict(summary_only=True)}
+        elif args.command == "export":
+            output = store.export_bundle(args.output, kb_slug=args.kb)
+        elif args.command == "import":
+            output = store.import_bundle(args.input)
         elif args.command == "feedback":
             output = store.report_outcome(args.id, args.outcome, note=args.note)
         elif args.command == "promote":

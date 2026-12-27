@@ -33,7 +33,7 @@ function parseFlags(args: string[]): { positional: string[]; flags: Record<strin
 }
 
 function printUsage(): void {
-  console.log(renderAlexandriaBanner({ version: "0.1.0", transport: "stdio" }));
+  console.log(renderAlexandriaBanner({ version: "1.0.0", transport: "stdio" }));
   console.log(`Uso:
   node packages/alexandria-cli/src/cli.ts <comando> [opções]
 
@@ -44,8 +44,11 @@ Comandos:
                                                        Registra e sincroniza um Vault do Obsidian
   search --workspace <dir> --query "<texto>" [--kb <slug>] [--project <id>]
                                                        Busca em playbooks, learnings, contexto e FAQs
-  approve --workspace <dir> --id <docId> [--status validated|canonical|deprecated]
+  approve --workspace <dir> --id <docId> [--status validated|canonical|deprecated] [--reason "..."] [--superseded-by <id>]
                                                        Atualiza status de maturação de um documento
+  export --workspace <dir> --output <arquivo.zip> [--kb <slug>]
+                                                       Exporta KBs em pacote .zip portável
+  import --workspace <dir> --input <arquivo.zip>       Importa pacote .zip de KBs para o workspace
   feedback --workspace <dir> --id <docId> --outcome helpful|failed|outdated [--note "<texto>"]
                                                        Registra eficácia de uso (loop anti-entropia)
   promote --workspace <dir> --sources <id1,id2> --title "<titulo>"
@@ -74,7 +77,7 @@ function main(): void {
   switch (command) {
     case "init": {
       const res = client.initWorkspace();
-      console.log(renderAlexandriaBanner({ version: "0.1.0", transport: "stdio", workspace: workspaceDir }));
+      console.log(renderAlexandriaBanner({ version: "1.0.0", transport: "stdio", workspace: workspaceDir }));
       console.log(JSON.stringify(res, null, 2));
       break;
     }
@@ -126,8 +129,23 @@ function main(): void {
       const id = String(flags.id ?? "");
       if (!id) throw new Error("Informe --id <docId>");
       const status = (flags.status ? String(flags.status) : "validated") as DocumentStatus;
-      const res = client.setStatus(id, status);
+      const res = client.setStatus(id, status, {
+        reason: flags.reason ? String(flags.reason) : undefined,
+        supersededBy: flags["superseded-by"] ? String(flags["superseded-by"]) : undefined,
+      });
       console.log(JSON.stringify(res, null, 2));
+      break;
+    }
+    case "export": {
+      const output = String(flags.output ?? "");
+      if (!output) throw new Error("Informe --output <caminho.zip>");
+      console.log(JSON.stringify(client.exportBundle(output, flags.kb ? String(flags.kb) : undefined), null, 2));
+      break;
+    }
+    case "import": {
+      const input = String(flags.input ?? "");
+      if (!input) throw new Error("Informe --input <caminho.zip>");
+      console.log(JSON.stringify(client.importBundle(input), null, 2));
       break;
     }
     case "feedback": {
@@ -187,7 +205,7 @@ function main(): void {
         brokenWikilinks: unknown[];
         recentZeroResultQueries: unknown[];
       };
-      console.log(renderAlexandriaBanner({ version: "0.1.0", transport: "stdio", workspace: workspaceDir, docsIndexed: res.totalDocuments }));
+      console.log(renderAlexandriaBanner({ version: "1.0.0", transport: "stdio", workspace: workspaceDir, docsIndexed: res.totalDocuments }));
       console.log(formatDoctorStatus("Workspace", res.healthy ? "ok" : "blocked", `${res.totalKnowledgeBases} KBs, ${res.totalDocuments} docs`));
       console.log(formatDoctorStatus("Inbox de Curadoria", res.draftDocuments > 0 ? "warn" : "ok", `${res.draftDocuments} drafts pendentes`));
       console.log(formatDoctorStatus("Wikilinks Quebrados", res.brokenWikilinks.length > 0 ? "warn" : "ok", `${res.brokenWikilinks.length} detectados`));

@@ -167,6 +167,20 @@ class AlexandriaMCPServer:
                     },
                 },
             },
+            {
+                "name": "propose_playbook_update",
+                "description": "Envia uma proposta de atualização para um playbook existente (gera diff na Inbox sem sobrescrever o canônico até aprovação humana).",
+                "inputSchema": {
+                    "type": "object",
+                    "required": ["id", "proposed_body"],
+                    "properties": {
+                        "id": {"type": "string", "description": "ID do playbook alvo."},
+                        "proposed_body": {"type": "string", "description": "Novo conteúdo Markdown proposto."},
+                        "proposed_title": {"type": "string", "description": "Novo título opcional."},
+                        "reason": {"type": "string", "description": "Motivo da proposta de alteração."},
+                    },
+                },
+            },
         ]
 
     def get_prompts(self) -> list[dict[str, Any]]:
@@ -347,6 +361,18 @@ class AlexandriaMCPServer:
                 project=args.get("project"),
             )
             result = {"playbook": playbook.to_dict(summary_only=True)}
+        elif name == "propose_playbook_update":
+            doc = self.store.get_document(args["id"])
+            if doc:
+                check_kb_write(doc.kb)
+            result = {
+                "proposal": self.store.propose_playbook_update(
+                    args["id"],
+                    args["proposed_body"],
+                    reason=str(args.get("reason", "")),
+                    proposed_title=args.get("proposed_title"),
+                )
+            }
         elif name == "sync_knowledge_bases":
             check_kb_read(args.get("kb"))
             result = self.store.sync_all(kb_slug=args.get("kb"))

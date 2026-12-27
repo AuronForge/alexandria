@@ -320,6 +320,103 @@ class TestAlexandriaCoreAndMCP(unittest.TestCase):
         self.assertIsNone(self.store.get_kb("obsidian-meu"))
         self.assertTrue((vault / "NotaPrincipal.md").exists())
 
+    def test_mcp_stdio_subprocess_end_to_end(self) -> None:
+        import subprocess
+        import sys
+
+        core_root = Path(__file__).resolve().parents[1]
+        run_mcp = core_root / "run_mcp.py"
+        ws = Path(self.tmp.name) / "stdio-ws"
+
+        requests = [
+            {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
+            {"jsonrpc": "2.0", "method": "notifications/initialized", "params": {}},
+            {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}},
+            {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "list_knowledge_bases", "arguments": {}}},
+        ]
+        stdin_payload = "\n".join(json.dumps(r) for r in requests) + "\n"
+        proc = subprocess.run(
+            [sys.executable, str(run_mcp), "--workspace", str(ws)],
+            input=stdin_payload,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=10,
+            check=True,
+        )
+        lines = [json.loads(line) for line in proc.stdout.strip().splitlines() if line.strip()]
+        self.assertEqual(len(lines), 3)
+        self.assertEqual(lines[0]["result"]["serverInfo"]["name"], "alexandria")
+        tool_names = [t["name"] for t in lines[1]["result"]["tools"]]
+        self.assertIn("search_knowledge", tool_names)
+        self.assertIn("report_outcome", tool_names)
+        self.assertIn("promote_to_playbook", tool_names)
+        kbs_data = json.loads(lines[2]["result"]["content"][0]["text"])
+        self.assertGreaterEqual(len(kbs_data["knowledgeBases"]), 4)
+
+    def test_mvp_polish_proposals_superseded_ignore_and_export_import(self) -> None:
+        # 1. Propose playbook update via MCP -> does NOT overwrite canonical until approved
+        prop_res = self.mcp.handle_request(
+            {
+                "jsonrpc": "2.0",
+                "id": 30,
+                "method": "tools/call",
+                "params": {
+                    "name": "propose_playbook_update",
+                    "arguments": {
+                        "id": "playbooks/como-usar-a-alexandria",
+                        "proposed_body": "## Objetivo\nVersão 2 com passo extra de revisão.\n",
+                        "reason": "Adicionar passo de revisão anti-entropia",
+                    },
+                },
+            }
+        )
+        prop = json.loads(prop_res["result"]["content"][0]["text"])["proposal"]
+        self.assertEqual(prop["status"], "pending")
+        self.assertIn("Versão 2", prop["diff"])
+
+        # Canonical body unchanged before approval
+        before_doc = self.store.get_document("playbooks/como-usar-a-alexandria")
+        self.assertNotIn("Versão 2", before_doc.body)
+
+        # Approve proposal -> updates document and increments version
+        resolved = self.store.resolve_proposal(prop["id"], "approved")
+        self.assertEqual(resolved["decision"], "approved")
+        after_doc = self.store.get_document("playbooks/como-usar-a-alexandria")
+        self.assertIn("Versão 2", after_doc.body)
+        self.assertGreaterEqual(after_doc.version, 2)
+
+        # 2. Deprecated with reason + superseded_by persisted to Markdown frontmatter
+        dep = self.store.update_status(
+            "playbooks/como-usar-a-alexandria",
+            DocumentStatus.DEPRECATED.value,
+            reason="Substituído por guia v3",
+            superseded_by="playbooks/guia-v3",
+        )
+        self.assertEqual(dep.deprecated_reason, "Substituído por guia v3")
+        self.assertEqual(dep.superseded_by, "playbooks/guia-v3")
+
+        # 3. .alexandriaignore excludes matching files during sync
+        (self.workspace / ".alexandriaignore").write_text("*.ignorar.md\nprivado/*\n", encoding="utf-8")
+        pb_dir = self.workspace / "knowledge-bases" / "playbooks"
+        (pb_dir / "rascunho.ignorar.md").write_text("# Deve ser ignorado\n", encoding="utf-8")
+        (pb_dir / "visivel.md").write_text("# Guia Visivel\n\nConteúdo válido.\n", encoding="utf-8")
+        self.store.sync_all("playbooks")
+        self.assertIsNone(self.store.get_document("playbooks/rascunho-ignorar"))
+        self.assertIsNotNone(self.store.get_document("playbooks/visivel"))
+
+        # 4. Export & Import portable bundle into a fresh workspace
+        bundle_path = Path(self.tmp.name) / "alexandria-backup.zip"
+        exp = self.store.export_bundle(bundle_path)
+        self.assertGreaterEqual(exp["filesExported"], 2)
+
+        ws2 = Path(self.tmp.name) / "ws2"
+        store2 = LocalKnowledgeStore(ws2)
+        store2.init_workspace()
+        imp = store2.import_bundle(bundle_path)
+        self.assertGreaterEqual(imp["filesImported"], 2)
+        self.assertIsNotNone(store2.get_document("playbooks/visivel"))
+
 
 if __name__ == "__main__":
     unittest.main()

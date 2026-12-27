@@ -1,6 +1,6 @@
 {
   "name": "@alexandria/cli",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
   "description": "CLI administrativa da Alexandria (init, kb, sync-obsidian, search, approve, doctor).",
   "bin": {

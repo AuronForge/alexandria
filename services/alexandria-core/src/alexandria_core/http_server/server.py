@@ -165,6 +165,10 @@ def create_server(
                 self._send_json(HTTPStatus.OK, {"drafts": store.list_drafts()})
                 return
 
+            if parsed.path == "/api/proposals":
+                self._send_json(HTTPStatus.OK, {"proposals": store.list_proposals("pending")})
+                return
+
             if parsed.path == "/api/search":
                 qs = parse_qs(parsed.query)
                 query = qs.get("q", [""])[0]
@@ -383,9 +387,35 @@ def create_server(
                     self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
                 return
 
+            if parsed.path == "/api/proposals":
+                try:
+                    prop = store.propose_playbook_update(
+                        str(body["id"]),
+                        str(body["proposedBody"]),
+                        reason=str(body.get("reason", "")),
+                        proposed_title=body.get("proposedTitle"),
+                    )
+                    self._send_json(HTTPStatus.CREATED, {"proposal": prop})
+                except Exception as exc:  # noqa: BLE001
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+                return
+
+            if parsed.path == "/api/proposals/resolve":
+                try:
+                    res = store.resolve_proposal(str(body["id"]), str(body["decision"]))
+                    self._send_json(HTTPStatus.OK, res)
+                except Exception as exc:  # noqa: BLE001
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+                return
+
             if parsed.path == "/api/documents/status":
                 try:
-                    doc = store.update_status(str(body["id"]), str(body["status"]))
+                    doc = store.update_status(
+                        str(body["id"]),
+                        str(body["status"]),
+                        reason=body.get("reason"),
+                        superseded_by=body.get("supersededBy"),
+                    )
                     self._send_json(HTTPStatus.OK, {"document": doc.to_dict(summary_only=True)})
                 except Exception as exc:  # noqa: BLE001
                     self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})

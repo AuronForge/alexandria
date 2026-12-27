@@ -1,9 +1,13 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
+import difflib
+import fnmatch
 import json
 import re
+import secrets
 import sqlite3
+import zipfile
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -133,8 +137,24 @@ class LocalKnowledgeStore(KnowledgeStore):
                     channel TEXT NOT NULL,
                     created_at TEXT NOT NULL
                 );
+
+                CREATE TABLE IF NOT EXISTS playbook_proposals (
+                    id TEXT PRIMARY KEY,
+                    doc_id TEXT NOT NULL,
+                    proposed_title TEXT NOT NULL,
+                    proposed_body TEXT NOT NULL,
+                    reason TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                );
                 """
             )
+            # Non-breaking schema evolution for existing local SQLite indexes
+            cols = {r["name"] for r in conn.execute("PRAGMA table_info(documents)").fetchall()}
+            if "deprecated_reason" not in cols:
+                conn.execute("ALTER TABLE documents ADD COLUMN deprecated_reason TEXT")
+            if "superseded_by" not in cols:
+                conn.execute("ALTER TABLE documents ADD COLUMN superseded_by TEXT")
             yield conn
             conn.commit()
         except Exception:
@@ -295,8 +315,8 @@ class LocalKnowledgeStore(KnowledgeStore):
             INSERT OR REPLACE INTO documents (
                 id, kb, type, subtype, title, scope, project, status, version,
                 tags_json, triggers_json, questions_json, wikilinks_json,
-                body, file_path, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                body, file_path, updated_at, deprecated_reason, superseded_by
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 doc.id,
@@ -315,6 +335,8 @@ class LocalKnowledgeStore(KnowledgeStore):
                 doc.body,
                 doc.file_path,
                 doc.updated_at,
+                doc.deprecated_reason,
+                doc.superseded_by,
             ),
         )
         conn.execute("DELETE FROM documents_fts WHERE id = ?", (doc.id,))
@@ -357,7 +379,28 @@ class LocalKnowledgeStore(KnowledgeStore):
             body=row["body"],
             file_path=row["file_path"],
             updated_at=row["updated_at"],
+            deprecated_reason=row["deprecated_reason"] if "deprecated_reason" in row.keys() else None,
+            superseded_by=row["superseded_by"] if "superseded_by" in row.keys() else None,
         )
+
+    def _load_ignore_patterns(self, kb_path: Path) -> list[str]:
+        patterns: list[str] = []
+        for candidate in (self.workspace_dir / ".alexandriaignore", kb_path / ".alexandriaignore"):
+            if candidate.exists():
+                for line in candidate.read_text(encoding="utf-8", errors="replace").splitlines():
+                    stripped = line.strip()
+                    if stripped and not stripped.startswith("#"):
+                        patterns.append(stripped)
+        return patterns
+
+    def _is_ignored(self, rel_posix: str, patterns: list[str]) -> bool:
+        filename = rel_posix.rsplit("/", 1)[-1]
+        for pat in patterns:
+            if fnmatch.fnmatch(rel_posix, pat) or fnmatch.fnmatch(filename, pat):
+                return True
+            if pat.endswith("/") and (rel_posix.startswith(pat) or f"/{pat}" in f"/{rel_posix}"):
+                return True
+        return False
 
     def sync_all(self, kb_slug: str | None = None) -> dict[str, Any]:
         kbs = [kb for kb in self.list_kbs() if kb_slug is None or kb.slug == kb_slug]
@@ -383,11 +426,15 @@ class LocalKnowledgeStore(KnowledgeStore):
                 conn.execute("DELETE FROM documents WHERE kb = ?", (kb.slug,))
 
                 ignored_folders = {f.strip().lower() for f in kb.ignore_folders if f.strip()}
+                ignore_patterns = self._load_ignore_patterns(kb_path)
                 for md_file in sorted(kb_path.rglob("*.md")):
-                    rel_parts = md_file.relative_to(kb_path).parts
+                    rel_path = md_file.relative_to(kb_path)
+                    rel_parts = rel_path.parts
                     if any(part.startswith(".") or part.lower() in ignored_folders for part in rel_parts[:-1]):
                         continue
                     if md_file.name.startswith("."):
+                        continue
+                    if ignore_patterns and self._is_ignored(rel_path.as_posix(), ignore_patterns):
                         continue
                     raw_text = md_file.read_text(encoding="utf-8", errors="replace")
                     findings = scan_secrets(raw_text)
@@ -434,6 +481,8 @@ class LocalKnowledgeStore(KnowledgeStore):
                         body=body.strip(),
                         file_path=str(md_file),
                         updated_at=str(fm.get("updated_at") or utc_now_iso()),
+                        deprecated_reason=str(fm["deprecated_reason"]) if fm.get("deprecated_reason") else None,
+                        superseded_by=str(fm["superseded_by"]) if fm.get("superseded_by") else None,
                     )
                     self._index_document(conn, doc)
                     indexed += 1
@@ -705,7 +754,14 @@ class LocalKnowledgeStore(KnowledgeStore):
             self._index_document(conn, doc)
         return doc
 
-    def update_status(self, doc_id: str, new_status: str) -> KnowledgeDocument:
+    def update_status(
+        self,
+        doc_id: str,
+        new_status: str,
+        *,
+        reason: str | None = None,
+        superseded_by: str | None = None,
+    ) -> KnowledgeDocument:
         valid = {s.value for s in DocumentStatus}
         if new_status not in valid:
             raise ValueError(f"Invalid status '{new_status}'. Expected one of {sorted(valid)}.")
@@ -713,8 +769,185 @@ class LocalKnowledgeStore(KnowledgeStore):
         if not doc:
             raise ValueError(f"Document '{doc_id}' not found.")
         doc.status = new_status
+        if new_status == DocumentStatus.DEPRECATED.value:
+            doc.deprecated_reason = reason.strip() if reason else doc.deprecated_reason
+            doc.superseded_by = superseded_by.strip() if superseded_by else doc.superseded_by
+        else:
+            doc.deprecated_reason = None
+            doc.superseded_by = None
         doc.version += 1
         return self.save_document(doc)
+
+    # --- Playbook Update Proposals with Diff (US2.3 / US5.2) ---
+
+    def propose_playbook_update(
+        self,
+        doc_id: str,
+        proposed_body: str,
+        *,
+        reason: str = "",
+        proposed_title: str | None = None,
+    ) -> dict[str, Any]:
+        doc = self.get_document(doc_id)
+        if not doc:
+            raise ValueError(f"Documento '{doc_id}' não encontrado.")
+        final_title = (proposed_title or doc.title).strip()
+        assert_no_secrets(f"{final_title}\n{proposed_body}")
+        prop_id = f"prop_{secrets.token_hex(4)}"
+        created_at = utc_now_iso()
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO playbook_proposals (id, doc_id, proposed_title, proposed_body, reason, status, created_at)
+                VALUES (?, ?, ?, ?, ?, 'pending', ?)
+                """,
+                (prop_id, doc.id, final_title, proposed_body.strip(), reason.strip(), created_at),
+            )
+        diff_text = "".join(
+            difflib.unified_diff(
+                doc.body.splitlines(keepends=True),
+                proposed_body.strip().splitlines(keepends=True),
+                fromfile=f"atual (v{doc.version})",
+                tofile=f"proposta ({prop_id})",
+            )
+        )
+        return {
+            "id": prop_id,
+            "docId": doc.id,
+            "currentTitle": doc.title,
+            "proposedTitle": final_title,
+            "reason": reason.strip(),
+            "status": "pending",
+            "diff": diff_text,
+            "createdAt": created_at,
+        }
+
+    def list_proposals(self, status: str = "pending") -> list[dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM playbook_proposals WHERE status = ? ORDER BY created_at DESC",
+                (status,),
+            ).fetchall()
+        out: list[dict[str, Any]] = []
+        for r in rows:
+            doc = self.get_document(r["doc_id"])
+            current_body = doc.body if doc else ""
+            current_version = doc.version if doc else 0
+            diff_text = "".join(
+                difflib.unified_diff(
+                    current_body.splitlines(keepends=True),
+                    r["proposed_body"].splitlines(keepends=True),
+                    fromfile=f"atual (v{current_version})",
+                    tofile=f"proposta ({r['id']})",
+                )
+            )
+            out.append(
+                {
+                    "id": r["id"],
+                    "docId": r["doc_id"],
+                    "currentTitle": doc.title if doc else r["doc_id"],
+                    "proposedTitle": r["proposed_title"],
+                    "currentBody": current_body,
+                    "proposedBody": r["proposed_body"],
+                    "reason": r["reason"],
+                    "status": r["status"],
+                    "diff": diff_text,
+                    "createdAt": r["created_at"],
+                }
+            )
+        return out
+
+    def resolve_proposal(self, proposal_id: str, decision: str) -> dict[str, Any]:
+        if decision not in ("approved", "rejected"):
+            raise ValueError("Decisão inválida. Use 'approved' ou 'rejected'.")
+        with self._connect() as conn:
+            row = conn.execute("SELECT * FROM playbook_proposals WHERE id = ?", (proposal_id,)).fetchone()
+            if not row:
+                raise ValueError(f"Proposta '{proposal_id}' não encontrada.")
+            conn.execute("UPDATE playbook_proposals SET status = ? WHERE id = ?", (decision, proposal_id))
+        updated_doc = None
+        if decision == "approved":
+            updated_doc = self.update_document(
+                row["doc_id"],
+                title=row["proposed_title"],
+                body=row["proposed_body"],
+            ).to_dict(summary_only=True)
+        return {"id": proposal_id, "decision": decision, "document": updated_doc}
+
+    # --- Portable Export / Import Bundle (US5.1) ---
+
+    def export_bundle(self, output_zip: str | Path, kb_slug: str | None = None) -> dict[str, Any]:
+        out_path = Path(output_zip).resolve()
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        kbs = [kb for kb in self.list_kbs() if kb_slug is None or kb.slug == kb_slug]
+        exported_files = 0
+        manifest = {"version": 1, "exportedAt": utc_now_iso(), "knowledgeBases": []}
+
+        with zipfile.ZipFile(out_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            for kb in kbs:
+                kb_path = self._resolve_kb_path(kb)
+                if not kb_path.exists():
+                    continue
+                ignored_folders = {f.strip().lower() for f in kb.ignore_folders if f.strip()}
+                ignore_patterns = self._load_ignore_patterns(kb_path)
+                manifest["knowledgeBases"].append(
+                    {
+                        "slug": kb.slug,
+                        "name": kb.name,
+                        "kind": kb.kind,
+                        "description": kb.description,
+                        "scope": kb.scope,
+                        "tags": kb.tags,
+                    }
+                )
+                for md_file in sorted(kb_path.rglob("*.md")):
+                    rel_path = md_file.relative_to(kb_path)
+                    if any(part.startswith(".") or part.lower() in ignored_folders for part in rel_path.parts[:-1]):
+                        continue
+                    if ignore_patterns and self._is_ignored(rel_path.as_posix(), ignore_patterns):
+                        continue
+                    zf.write(md_file, arcname=f"knowledge-bases/{kb.slug}/{rel_path.as_posix()}")
+                    exported_files += 1
+            zf.writestr("alexandria-export.json", json.dumps(manifest, indent=2, ensure_ascii=False))
+
+        return {"output": str(out_path), "knowledgeBases": len(manifest["knowledgeBases"]), "filesExported": exported_files}
+
+    def import_bundle(self, input_zip: str | Path) -> dict[str, Any]:
+        in_path = Path(input_zip).resolve()
+        if not in_path.exists():
+            raise FileNotFoundError(f"Pacote não encontrado: {in_path}")
+        imported_files = 0
+        imported_kbs: list[str] = []
+        with zipfile.ZipFile(in_path, "r") as zf:
+            manifest = json.loads(zf.read("alexandria-export.json").decode("utf-8"))
+            for kb_meta in manifest.get("knowledgeBases", []):
+                slug = kb_meta["slug"]
+                if not self.get_kb(slug):
+                    self.register_kb(
+                        KnowledgeBase(
+                            slug=slug,
+                            name=kb_meta.get("name", slug),
+                            path=f"knowledge-bases/{slug}",
+                            kind=kb_meta.get("kind", KnowledgeBaseKind.MIXED.value),
+                            description=kb_meta.get("description", ""),
+                            scope=kb_meta.get("scope", Scope.GLOBAL.value),
+                            tags=list(kb_meta.get("tags", [])),
+                        )
+                    )
+                imported_kbs.append(slug)
+            for member in zf.namelist():
+                if not member.startswith("knowledge-bases/") or not member.endswith(".md"):
+                    continue
+                target = (self.workspace_dir / member).resolve()
+                if not str(target).startswith(str(self.workspace_dir)):
+                    continue
+                content = zf.read(member).decode("utf-8", errors="replace")
+                assert_no_secrets(content)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(content, encoding="utf-8")
+                imported_files += 1
+        sync_stats = self.sync_all()
+        return {"input": str(in_path), "importedKbs": imported_kbs, "filesImported": imported_files, "sync": sync_stats}
 
     def get_project_briefing(self, project_id: str, limit: int = 10) -> dict[str, Any]:
         project = self.get_project(project_id)
