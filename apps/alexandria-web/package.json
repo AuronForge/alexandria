@@ -1,0 +1,12 @@
+{
+  "name": "@alexandria/web",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Alexandria Web Inbox & Console (AuronForge AI Hub) — BFF desacoplado pronto para multi-repo.",
+  "scripts": {
+    "start": "node --experimental-strip-types src/server.ts"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

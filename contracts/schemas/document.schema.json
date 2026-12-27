@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alexandria.local/contracts/document.schema.json",
+  "title": "Alexandria Knowledge Document",
+  "type": "object",
+  "required": ["id", "kb", "type", "title", "status"],
+  "properties": {
+    "id": { "type": "string" },
+    "kb": { "type": "string" },
+    "type": {
+      "type": "string",
+      "enum": ["playbook", "learning", "reference", "faq"]
+    },
+    "subtype": {
+      "type": "string",
+      "enum": ["decision", "bugfix", "pattern", "antipattern", "gotcha", "runbook", "checklist", "note", "qa"]
+    },
+    "title": { "type": "string", "minLength": 1 },
+    "scope": {
+      "type": "string",
+      "enum": ["global", "project", "personal"],
+      "default": "global"
+    },
+    "project": { "type": ["string", "null"] },
+    "status": {
+      "type": "string",
+      "enum": ["draft", "validated", "canonical", "deprecated"],
+      "default": "draft"
+    },
+    "version": { "type": "integer", "minimum": 1, "default": 1 },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "triggers": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "questions": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Variações da dúvida do usuário para documentos do tipo faq."
+    },
+    "wikilinks": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "body": { "type": "string" },
+    "filePath": { "type": "string" },
+    "updatedAt": { "type": "string", "format": "date-time" }
+  }
+}

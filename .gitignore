@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+dist/
+
+# Node / TypeScript
+node_modules/
+*.tsbuildinfo
+
+# Alexandria local workspaces & index (reconstruível a partir dos .md)
+.alexandria/index.db
+.alexandria/index.db-shm
+.alexandria/index.db-wal
+.alexandria-demo/
+.alexandria-workspace/
+
+# OS / IDE
+.DS_Store
+Thumbs.db

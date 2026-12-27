@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" role="img" aria-label="Alexandria Favicon">
+  <style>
+    .bg { fill: #101419; }
+    .cover { fill: #0F4C68; }
+    @media (prefers-color-scheme: light) {
+      .bg { fill: #F5F6F8; }
+      .cover { fill: #0B3A50; }
+    }
+  </style>
+  <rect class="bg" width="128" height="128" rx="28" />
+  <g transform="translate(12, 12) scale(0.8125)">
+    <path d="M 64 13 L 74 24.5 L 64 36 L 54 24.5 Z" fill="#FFC400" />
+    <path d="M 51 25 L 15 16 L 15 23 L 51 27.5 Z" fill="#FFC400" />
+    <path d="M 51 29.5 L 15 36.5 L 15 43.5 L 51 32 Z" fill="#FFC400" />
+    <path d="M 77 25 L 113 16 L 113 23 L 77 27.5 Z" fill="#FFC400" />
+    <path d="M 77 29.5 L 113 36.5 L 113 43.5 L 77 32 Z" fill="#FFC400" />
+    <path d="M 51 47 L 46.7 82 L 31 75.5 Z" fill="#006B95" />
+    <path d="M 77 47 L 97 75.5 L 81.3 82 Z" fill="#006B95" />
+    <path d="M 54 39 L 64 39 L 64 96 L 51 85 L 56 44.5 L 54 43 Z" fill="#71D1F6" />
+    <path d="M 64 39 L 74 39 L 74 43 L 72 44.5 L 77 85 L 64 96 Z" fill="#00A6E2" />
+    <path d="M 22 80 Q 46 86 64 102 Q 82 86 106 80 L 111 89 Q 83 94 64 110 Q 45 94 17 89 Z" fill="#00A6E2" />
+    <path class="cover" d="M 15 92 Q 44 97 64 112 Q 84 97 113 92 L 116 99 Q 85 104 68 117 L 60 117 Q 43 104 12 99 Z" />
+  </g>
+</svg>

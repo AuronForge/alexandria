@@ -1,0 +1,176 @@
+/* ==========================================================================
+   ALEXANDRIA by AuronForge — Design Tokens (CSS Custom Properties)
+   Direction: A — Arquitetura de Conhecimento (Grafo & Códice Modular)
+   100% compatible with AuronForge institutional palette, Ultron & Minerva
+   ========================================================================== */
+
+:root {
+  /* ------------------------------------------------------------------------
+     1. AuronForge Parent DNA (Base Palette — 100% compatible)
+     ------------------------------------------------------------------------ */
+  --ink: #101419;
+  --paper: #f5f6f8;
+  --gold: #ffc400;
+  --gold-hover: #ffda59;
+  --action: #006b95;
+  --action-hover: #075675;
+  --muted: #4b586a;
+  --border: #d8dee6;
+
+  /* ------------------------------------------------------------------------
+     2. Alexandria Core Brand Palette (Arquitetura de Conhecimento)
+     ------------------------------------------------------------------------ */
+  --alex-petrol-950: #082a3a;
+  --alex-petrol-900: #0b3a50;
+  --alex-petrol-800: #0f4c68;
+  --alex-petrol-700: #006b95;
+
+  --alex-cyan-50: #eaf8ff;
+  --alex-cyan-200: #a9e4ff;
+  --alex-cyan-300: #71d1f6;
+  --alex-cyan-500: #00a6e2;
+
+  --alex-gold-100: #fff6cc;
+  --alex-gold-400: #ffda59;
+  --alex-gold-500: #ffc400;
+  --alex-gold-700: #9a7000;
+
+  /* Neutral Slate / Graphite Scale (shared across AuronForge AI Hub) */
+  --alex-neutral-0: #ffffff;
+  --alex-neutral-50: #f5f6f8;
+  --alex-neutral-100: #ebeef3;
+  --alex-neutral-200: #d8dee6;
+  --alex-neutral-400: #8b98a8;
+  --alex-neutral-500: #647286;
+  --alex-neutral-600: #4b586a;
+  --alex-neutral-700: #344152;
+  --alex-neutral-800: #202c3b;
+  --alex-neutral-900: #171e26;
+  --alex-neutral-950: #101419;
+
+  /* ------------------------------------------------------------------------
+     3. Semantic Lifecycle (Anti-Entropia) & Secret Scanner
+     ------------------------------------------------------------------------ */
+  /* Canonical (Fonte de verdade aprovada) */
+  --alex-status-canonical: #10b981;
+  --alex-status-canonical-soft: rgba(16, 185, 129, 0.14);
+
+  /* Validated (Confirmado em uso real por humano/agente) */
+  --alex-status-validated: #00a6e2;
+  --alex-status-validated-soft: rgba(0, 166, 226, 0.14);
+
+  /* Draft (Capturado via MCP aguardando curadoria na Inbox) */
+  --alex-status-draft: #f59e0b;
+  --alex-status-draft-soft: rgba(245, 158, 11, 0.14);
+
+  /* Deprecated (Obsoleto / substituído) */
+  --alex-status-deprecated: #647286;
+  --alex-status-deprecated-soft: rgba(100, 114, 134, 0.14);
+
+  /* Blocked / Secret Scanner / Zero-Result Alert */
+  --alex-status-blocked: #ef4444;
+  --alex-status-blocked-soft: rgba(239, 68, 68, 0.14);
+
+  /* ------------------------------------------------------------------------
+     4. Semantic Knowledge Types (4 Tipos Nativos da Alexandria)
+     ------------------------------------------------------------------------ */
+  /* Playbook (Procedimentos, checklists e runbooks) */
+  --alex-kind-playbook: #006b95;
+  --alex-kind-playbook-soft: rgba(0, 166, 226, 0.14);
+
+  /* Learning (ADRs, bugfixes, padrões, antipadrões, gotchas) */
+  --alex-kind-learning: #9a7000;
+  --alex-kind-learning-soft: rgba(255, 196, 0, 0.18);
+
+  /* Reference (Context Packs, specs, notas Obsidian / Second Brain) */
+  --alex-kind-reference: #0b3a50;
+  --alex-kind-reference-soft: rgba(11, 58, 80, 0.12);
+
+  /* FAQ (Dúvidas do usuário / Q&A canônico) */
+  --alex-kind-faq: #059669;
+  --alex-kind-faq-soft: rgba(16, 185, 129, 0.14);
+
+  /* Obsidian Wikilinks & MCP Protocol */
+  --alex-wikilink: #006b95;
+  --alex-wikilink-bg: rgba(0, 107, 149, 0.08);
+  --alex-wikilink-broken: #ef4444;
+  --alex-mcp-active: #00a6e2;
+  --alex-mcp-active-soft: rgba(0, 166, 226, 0.14);
+
+  /* ------------------------------------------------------------------------
+     5. Typography & Rhythm
+     ------------------------------------------------------------------------ */
+  --alex-font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --alex-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --alex-tracking-display: -0.045em;
+  --alex-tracking-heading: -0.03em;
+  --alex-tracking-eyebrow: 0.08em;
+  --alex-measure-editorial: 72ch;
+
+  --alex-radius-sm: 6px;
+  --alex-radius-md: 10px;
+  --alex-radius-lg: 14px;
+  --alex-radius-pill: 9999px;
+
+  --alex-grid-size: 44px;
+
+  /* ------------------------------------------------------------------------
+     6. Default Theme: Light Mode (Web Inbox, Curadoria & Leitura Markdown)
+     ------------------------------------------------------------------------ */
+  --alex-bg: var(--alex-neutral-50);
+  --alex-surface: var(--alex-neutral-0);
+  --alex-surface-elevated: var(--alex-neutral-100);
+  --alex-text: var(--alex-neutral-950);
+  --alex-text-secondary: var(--alex-neutral-600);
+  --alex-text-muted: var(--alex-neutral-500);
+  --alex-border: var(--alex-neutral-200);
+  --alex-border-strong: var(--alex-neutral-400);
+  --alex-accent: var(--alex-petrol-700);
+  --alex-accent-hover: var(--action-hover);
+  --alex-accent-soft: var(--alex-cyan-50);
+  --alex-brand-highlight: var(--alex-gold-500);
+  --alex-shadow-sm: 0 1px 2px rgba(16, 20, 25, 0.06);
+  --alex-shadow-md: 0 8px 24px rgba(16, 20, 25, 0.08);
+}
+
+/* --------------------------------------------------------------------------
+   7. Dark Mode (Obsidian Vault Dark, Dev Focus, CLI & Painel de Grafo)
+   -------------------------------------------------------------------------- */
+[data-theme="dark"],
+.dark {
+  --alex-bg: var(--alex-neutral-950);
+  --alex-surface: var(--alex-neutral-900);
+  --alex-surface-elevated: var(--alex-neutral-800);
+  --alex-text: var(--alex-neutral-50);
+  --alex-text-secondary: #b8c2ce;
+  --alex-text-muted: var(--alex-neutral-400);
+  --alex-border: var(--alex-neutral-700);
+  --alex-border-strong: var(--alex-neutral-500);
+  --alex-accent: var(--alex-cyan-300);
+  --alex-accent-hover: var(--alex-cyan-200);
+  --alex-accent-soft: rgba(0, 166, 226, 0.16);
+  --alex-brand-highlight: var(--alex-gold-500);
+
+  /* High-contrast Dark adjustments for Knowledge Kinds & Wikilinks */
+  --alex-kind-playbook: #71d1f6;
+  --alex-kind-learning: #ffc400;
+  --alex-kind-reference: #a9e4ff;
+  --alex-kind-reference-soft: rgba(169, 228, 255, 0.14);
+  --alex-kind-faq: #34d399;
+  --alex-wikilink: #71d1f6;
+  --alex-wikilink-bg: rgba(113, 209, 246, 0.12);
+
+  --alex-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --alex-shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+/* --------------------------------------------------------------------------
+   8. Blueprint Grid Utility (AuronForge DNA — empty states, graph & heroes)
+   -------------------------------------------------------------------------- */
+.alexandria-blueprint-grid {
+  background-image:
+    linear-gradient(to right, rgba(113, 209, 246, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(113, 209, 246, 0.06) 1px, transparent 1px);
+  background-size: var(--alex-grid-size) var(--alex-grid-size);
+}

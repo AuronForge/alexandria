@@ -1,0 +1,12 @@
+{
+  "name": "@alexandria/cli",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "CLI administrativa da Alexandria (init, kb, sync-obsidian, search, approve, doctor).",
+  "bin": {
+    "alexandria": "./src/cli.ts"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
