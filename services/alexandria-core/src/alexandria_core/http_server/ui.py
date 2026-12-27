@@ -1,253 +1,443 @@
 from __future__ import annotations
 
 UI_HTML = """<!DOCTYPE html>
-<html lang="pt-BR" data-theme="light">
+<html lang="pt-BR" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Alexandria by AuronForge — Conhecimento preservado. Luz para cada decisão.</title>
+  <title>Alexandria — Segundo Cérebro MCP-First · by AuronForge</title>
   <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/brand/tokens.css" />
   <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: var(--alex-font-sans);
-      background: var(--alex-bg);
-      color: var(--alex-text);
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-      transition: background 0.2s ease, color 0.2s ease;
+    :root {
+      --shell-topbar: #ffffff;
+      --shell-sidebar: #f8fafc;
+      --shell-bg: var(--alex-bg);
+      --shell-surface: var(--alex-surface);
+      --shell-surface-2: var(--alex-surface-elevated);
+      --shell-border: var(--alex-border);
+      --shell-border-bright: var(--alex-border-strong);
+      --shell-fg: var(--alex-text);
+      --shell-muted: var(--alex-text-muted);
+      --shell-secondary: var(--alex-text-secondary);
+      --shell-petrol: #0b3a50;
+      --shell-action: #006b95;
+      --shell-primary: #00a6e2;
+      --shell-accent: #006b95;
+      --shell-gold: #ffc400;
     }
-    code, pre, .mono { font-family: var(--alex-font-mono); }
 
-    /* Header */
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      padding: 12px 24px;
-      border-bottom: 1px solid var(--alex-border);
-      background: var(--alex-surface);
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      box-shadow: var(--alex-shadow-sm);
+    [data-theme="dark"] {
+      --shell-topbar: #0d1116;
+      --shell-sidebar: #131820;
+      --shell-bg: #101419;
+      --shell-surface: #171e26;
+      --shell-surface-2: #1c2530;
+      --shell-border: #253140;
+      --shell-border-bright: #33465c;
+      --shell-fg: #f5f6f8;
+      --shell-muted: #8899ae;
+      --shell-secondary: #b8c2ce;
+      --shell-accent: #71d1f6;
     }
-    .brand { display: flex; align-items: center; gap: 14px; }
-    .brand-logo { height: 42px; width: auto; display: block; }
-    [data-theme="light"] .logo-dark { display: none; }
-    [data-theme="dark"] .logo-light { display: none; }
-    .mcp-pill {
-      font-family: var(--alex-font-mono);
-      font-size: 0.72rem;
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: var(--shell-bg);
+      color: var(--shell-fg);
+      font-family: var(--alex-font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    code, pre, .mono { font-family: var(--alex-font-mono); }
+    .hidden { display: none !important; }
+
+    /* APP SHELL (Unified with Ultron & Minerva) */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* TOPBAR (54px — identical cadence to Ultron & Minerva) */
+    .topbar {
+      height: 54px;
+      background: var(--shell-topbar);
+      border-bottom: 1px solid var(--shell-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      gap: 16px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .brand-mark { width: 30px; height: 30px; display: block; }
+    [data-theme="light"] .mark-dark { display: none; }
+    [data-theme="dark"] .mark-light { display: none; }
+
+    .brand-text { display: flex; flex-direction: column; }
+    .brand-name {
+      font-weight: 700;
+      font-size: 16px;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+      color: var(--shell-fg);
+    }
+    .brand-sub {
+      font-size: 10px;
       font-weight: 500;
-      padding: 4px 10px;
-      border-radius: var(--alex-radius-pill);
-      background: var(--alex-mcp-active-soft);
-      color: var(--alex-accent);
-      border: 1px solid rgba(0, 166, 226, 0.28);
+      color: var(--shell-muted);
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 2px;
+    }
+    .endorse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--shell-gold);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .topbar-center {
+      flex: 1;
+      max-width: 480px;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--shell-surface);
+      border: 1px solid var(--shell-border);
+      border-radius: 8px;
+      padding: 0 10px;
+      height: 34px;
+      transition: border-color 0.15s ease;
+    }
+    .search-box:focus-within { border-color: var(--shell-primary); }
+    .search-box svg { width: 15px; height: 15px; color: var(--shell-muted); flex-shrink: 0; }
+    .search-box input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--shell-fg);
+      font-family: var(--alex-font-sans);
+      font-size: 12.5px;
+      outline: none;
+      padding: 0;
+    }
+    .search-box kbd {
+      font-family: var(--alex-font-mono);
+      font-size: 10.5px;
+      color: var(--shell-muted);
+      background: var(--shell-bg);
+      border: 1px solid var(--shell-border);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .status-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      font-family: var(--alex-font-mono);
+      font-size: 11px;
+      color: var(--shell-accent);
+      background: var(--alex-mcp-active-soft);
+      border: 1px solid rgba(0, 166, 226, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
     }
-    .mcp-dot {
-      width: 7px;
-      height: 7px;
+    .status-dot {
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
-      background: var(--alex-mcp-active);
-      box-shadow: 0 0 8px var(--alex-mcp-active);
+      background: var(--shell-primary);
+      box-shadow: 0 0 8px var(--shell-primary);
     }
 
-    .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .tabs { display: flex; gap: 4px; background: var(--alex-surface-elevated); padding: 4px; border-radius: var(--alex-radius-md); border: 1px solid var(--alex-border); }
-    .tab-btn {
-      background: transparent;
-      color: var(--alex-text-secondary);
-      border: none;
-      padding: 7px 13px;
-      border-radius: 7px;
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--shell-surface);
+      border: 1px solid var(--shell-border);
+      border-radius: 8px;
+      color: var(--shell-secondary);
       cursor: pointer;
-      font-family: var(--alex-font-sans);
-      font-weight: 500;
-      font-size: 0.85rem;
       transition: all 0.15s ease;
     }
-    .tab-btn:hover { color: var(--alex-text); }
-    .tab-btn.active {
-      background: var(--alex-surface);
-      color: var(--alex-text);
-      font-weight: 600;
-      box-shadow: var(--alex-shadow-sm);
-    }
-    .theme-toggle {
-      background: var(--alex-surface-elevated);
-      color: var(--alex-text);
-      border: 1px solid var(--alex-border);
-      padding: 7px 12px;
-      border-radius: var(--alex-radius-sm);
-      cursor: pointer;
-      font-size: 0.82rem;
-      font-weight: 500;
-    }
-    .theme-toggle:hover { border-color: var(--alex-accent); }
+    .icon-btn:hover { border-color: var(--shell-primary); color: var(--shell-fg); }
+    .icon-btn svg { width: 15px; height: 15px; }
 
-    /* Sub-banner tagline */
-    .hero-strip {
-      border-bottom: 1px solid var(--alex-border);
-      background-color: var(--alex-surface);
-      padding: 14px 24px;
-    }
-    .hero-inner {
-      max-width: 1200px;
-      margin: 0 auto;
+    /* MAIN GRID (Sidebar + Workspace — matches Ultron) */
+    .main-grid {
       display: flex;
-      justify-content: space-between;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      width: 256px;
+      background: var(--shell-sidebar);
+      border-right: 1px solid var(--shell-border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .sidebar-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 12px;
+    }
+
+    .sidebar-section { margin-bottom: 18px; }
+    .section-label-row {
+      display: flex;
       align-items: center;
+      justify-content: space-between;
+      padding: 0 8px;
+      margin-bottom: 6px;
+    }
+    .section-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--shell-muted);
+    }
+    .link-btn {
+      background: transparent;
+      border: none;
+      color: var(--shell-accent);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .link-btn:hover { text-decoration: underline; }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--shell-secondary);
+      font-family: var(--alex-font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      margin-bottom: 2px;
+      transition: all 0.12s ease;
+    }
+    .nav-item:hover { background: var(--shell-surface-2); color: var(--shell-fg); }
+    .nav-item.active {
+      background: rgba(0, 166, 226, 0.12);
+      border-color: rgba(0, 166, 226, 0.28);
+      color: var(--shell-accent);
+      font-weight: 600;
+    }
+    .nav-item-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .nav-item-left svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .nav-item-left span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .kb-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .kb-dot.playbooks { background: #00a6e2; }
+    .kb-dot.learnings { background: #ffc400; }
+    .kb-dot.context { background: #71d1f6; }
+    .kb-dot.faq { background: #10b981; }
+    .kb-dot.obsidian { background: #a78bfa; }
+    .kb-dot.mixed { background: #8899ae; }
+
+    .sidebar-footer {
+      height: 40px;
+      padding: 0 14px;
+      border-top: 1px solid var(--shell-border);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11.5px;
+      color: var(--shell-muted);
+      flex-shrink: 0;
+    }
+    .version-tag {
+      margin-left: auto;
+      font-family: var(--alex-font-mono);
+      font-size: 10.5px;
+      background: var(--shell-surface-2);
+      border: 1px solid var(--shell-border);
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: var(--shell-secondary);
+    }
+
+    /* CENTER WORKSPACE */
+    .workspace {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 24px 56px;
+    }
+    .workspace-inner { max-width: 1040px; margin: 0 auto; }
+
+    .page-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
       gap: 16px;
+      margin-bottom: 18px;
       flex-wrap: wrap;
     }
-    .tagline {
-      margin: 0;
-      font-size: 0.92rem;
-      color: var(--alex-text-secondary);
+    .page-head h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      margin-top: 3px;
     }
-    .tagline strong { color: var(--alex-text); font-weight: 600; }
-    .gold-dot { color: var(--alex-brand-highlight); font-weight: 700; margin: 0 6px; }
-
-    /* Layout */
-    main { max-width: 1200px; margin: 24px auto; padding: 0 20px 64px; }
-    .panel {
-      background: var(--alex-surface);
-      border: 1px solid var(--alex-border);
-      border-radius: var(--alex-radius-md);
-      padding: 18px;
-      margin-bottom: 16px;
-      box-shadow: var(--alex-shadow-sm);
+    .page-head p {
+      color: var(--shell-muted);
+      font-size: 13px;
+      margin-top: 4px;
     }
-    .grid-2 { display: grid; grid-template-columns: 276px 1fr; gap: 18px; align-items: start; }
-    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
-
     .eyebrow {
-      font-size: 0.72rem;
+      font-size: 10.5px;
       font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: var(--alex-tracking-eyebrow);
-      color: var(--alex-text-muted);
+      letter-spacing: 0.08em;
+      color: var(--shell-muted);
     }
 
-    input, select, textarea {
-      width: 100%;
-      background: var(--alex-bg);
-      color: var(--alex-text);
-      border: 1px solid var(--alex-border);
-      border-radius: var(--alex-radius-sm);
-      padding: 9px 12px;
-      font-family: var(--alex-font-sans);
-      font-size: 0.9rem;
-      outline: none;
-      transition: border-color 0.15s ease;
+    /* FILTER BAR (Minerva-style segmented chips) */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
     }
-    input:focus, select:focus, textarea:focus { border-color: var(--alex-accent); }
-    textarea { min-height: 140px; resize: vertical; font-family: var(--alex-font-mono); font-size: 0.85rem; }
-
-    button.primary {
-      background: var(--alex-accent);
-      color: #ffffff;
-      border: none;
-      padding: 9px 16px;
-      border-radius: var(--alex-radius-sm);
-      font-weight: 600;
-      font-size: 0.88rem;
-      cursor: pointer;
+    .chip-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
     }
-    [data-theme="dark"] button.primary { color: #082a3a; }
-    button.primary:hover { background: var(--alex-accent-hover); }
-
-    button.secondary {
-      background: var(--alex-surface-elevated);
-      color: var(--alex-text);
-      border: 1px solid var(--alex-border);
-      padding: 6px 11px;
-      border-radius: var(--alex-radius-sm);
-      cursor: pointer;
-      font-size: 0.78rem;
+    .filter-chip {
+      background: var(--shell-surface);
+      border: 1px solid var(--shell-border);
+      color: var(--shell-secondary);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
       font-weight: 500;
-    }
-    button.secondary:hover { border-color: var(--alex-accent); color: var(--alex-accent); }
-
-    /* Sidebar KBs */
-    .kb-item {
-      padding: 10px 12px;
-      border-radius: var(--alex-radius-sm);
       cursor: pointer;
-      border: 1px solid transparent;
-      margin-bottom: 6px;
-      transition: all 0.15s ease;
+      transition: all 0.12s ease;
     }
-    .kb-item:hover { background: var(--alex-surface-elevated); }
-    .kb-item.active {
-      background: var(--alex-accent-soft);
-      border-color: rgba(0, 166, 226, 0.35);
-    }
-    .kb-item strong { display: block; font-size: 0.9rem; }
-    .kb-item small {
-      color: var(--alex-text-muted);
-      display: block;
-      font-size: 0.75rem;
-      font-family: var(--alex-font-mono);
-      margin-top: 2px;
+    .filter-chip:hover { border-color: var(--shell-border-bright); color: var(--shell-fg); }
+    .filter-chip.active {
+      background: var(--shell-petrol);
+      border-color: var(--shell-action);
+      color: #71d1f6;
+      font-weight: 600;
     }
 
-    /* Document Cards */
+    /* PANELS & CARDS */
+    .panel {
+      background: var(--shell-surface);
+      border: 1px solid var(--shell-border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+
     .doc-card {
-      background: var(--alex-surface);
-      border: 1px solid var(--alex-border);
-      border-radius: var(--alex-radius-md);
+      background: var(--shell-surface);
+      border: 1px solid var(--shell-border);
+      border-radius: 10px;
       padding: 16px 18px;
       margin-bottom: 12px;
-      box-shadow: var(--alex-shadow-sm);
+      transition: border-color 0.15s ease;
     }
-    .doc-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .doc-card:hover { border-color: var(--shell-border-bright); }
+    .doc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
     .doc-title {
-      margin: 4px 0 8px;
-      font-size: 1.05rem;
+      font-size: 15px;
       font-weight: 600;
-      letter-spacing: var(--alex-tracking-heading);
+      letter-spacing: -0.02em;
+      margin: 4px 0 8px;
     }
-    .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; align-items: center; }
+    .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
-    /* Semantic Pills — Lifecycle */
     .pill {
-      font-size: 0.72rem;
+      font-size: 11px;
       font-weight: 600;
       padding: 2px 8px;
-      border-radius: var(--alex-radius-pill);
-      background: var(--alex-surface-elevated);
-      color: var(--alex-text-secondary);
-      border: 1px solid transparent;
+      border-radius: 999px;
+      background: var(--shell-surface-2);
+      color: var(--shell-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
     .pill.canonical { background: var(--alex-status-canonical-soft); color: var(--alex-status-canonical); }
     .pill.validated { background: var(--alex-status-validated-soft); color: var(--alex-status-validated); }
     .pill.draft { background: var(--alex-status-draft-soft); color: var(--alex-status-draft); }
     .pill.deprecated { background: var(--alex-status-deprecated-soft); color: var(--alex-status-deprecated); }
-
-    /* Semantic Pills — 4 Knowledge Kinds */
     .pill.kind-playbook { background: var(--alex-kind-playbook-soft); color: var(--alex-kind-playbook); font-family: var(--alex-font-mono); }
     .pill.kind-learning { background: var(--alex-kind-learning-soft); color: var(--alex-kind-learning); font-family: var(--alex-font-mono); }
     .pill.kind-reference { background: var(--alex-kind-reference-soft); color: var(--alex-kind-reference); font-family: var(--alex-font-mono); }
     .pill.kind-faq { background: var(--alex-kind-faq-soft); color: var(--alex-kind-faq); font-family: var(--alex-font-mono); }
 
-    /* Wikilink chip */
     .wikilink-chip {
       font-family: var(--alex-font-mono);
-      font-size: 0.73rem;
-      padding: 2px 8px;
-      border-radius: var(--alex-radius-sm);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 5px;
       background: var(--alex-wikilink-bg);
       color: var(--alex-wikilink);
       cursor: pointer;
@@ -256,65 +446,94 @@ UI_HTML = """<!DOCTYPE html>
 
     .doc-body {
       white-space: pre-wrap;
-      font-size: 0.92rem;
-      line-height: 1.7;
-      max-width: var(--alex-measure-editorial);
-      color: var(--alex-text-secondary);
-      background: var(--alex-bg);
-      border: 1px solid var(--alex-border);
-      padding: 14px 16px;
-      border-radius: var(--alex-radius-sm);
-      margin: 8px 0 4px;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--shell-secondary);
+      background: var(--shell-bg);
+      border: 1px solid var(--shell-border);
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin: 10px 0;
     }
 
-    .empty-state {
-      text-align: center;
-      padding: 40px 24px;
-      border: 1px dashed var(--alex-border-strong);
-      border-radius: var(--alex-radius-md);
-      background-color: var(--alex-surface);
+    /* BUTTONS */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--shell-primary);
+      color: #082a3a;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-family: var(--alex-font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
     }
-    .empty-state h3 { margin: 0 0 6px; letter-spacing: var(--alex-tracking-heading); }
-    .empty-state p { margin: 0 0 14px; color: var(--alex-text-muted); font-size: 0.9rem; }
+    .btn-primary:hover { background: #71d1f6; }
+    .btn-primary svg, .btn-ghost svg { width: 14px; height: 14px; }
 
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--shell-surface-2);
+      color: var(--shell-secondary);
+      border: 1px solid var(--shell-border);
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-family: var(--alex-font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .btn-ghost:hover { border-color: var(--shell-primary); color: var(--shell-fg); }
+
+    /* FORMS */
+    .grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 900px) { .grid-2col { grid-template-columns: 1fr; } .sidebar { width: 210px; } }
     .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .form-group { margin-bottom: 14px; }
-    .form-group label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--alex-text-secondary); margin-bottom: 5px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--shell-secondary); margin-bottom: 5px; }
+    .field {
+      width: 100%;
+      background: var(--shell-bg);
+      color: var(--shell-fg);
+      border: 1px solid var(--shell-border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-family: var(--alex-font-sans);
+      font-size: 13px;
+      outline: none;
+    }
+    .field:focus { border-color: var(--shell-primary); }
+    textarea.field { min-height: 150px; resize: vertical; font-family: var(--alex-font-mono); font-size: 12.5px; }
 
-    .alert { padding: 11px 14px; border-radius: var(--alex-radius-sm); margin-top: 12px; font-size: 0.88rem; }
+    .alert { padding: 10px 12px; border-radius: 8px; margin-top: 10px; font-size: 12.5px; }
     .alert.ok { background: var(--alex-status-canonical-soft); border: 1px solid var(--alex-status-canonical); color: var(--alex-status-canonical); }
     .alert.err { background: var(--alex-status-blocked-soft); border: 1px solid var(--alex-status-blocked); color: var(--alex-status-blocked); }
-    .hidden { display: none !important; }
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(16, 20, 25, 0.68);
-      z-index: 50;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
 
     pre.code {
-      background: var(--alex-neutral-950);
-      border: 1px solid var(--alex-neutral-700);
-      border-radius: var(--alex-radius-sm);
-      padding: 14px;
+      background: #0b0e13;
+      border: 1px solid var(--shell-border);
+      border-radius: 8px;
+      padding: 12px 14px;
       overflow-x: auto;
-      font-size: 0.82rem;
-      color: var(--alex-cyan-200);
+      font-size: 12px;
+      color: #a9e4ff;
     }
 
-    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 16px; }
     .stat {
-      background: var(--alex-bg);
-      border: 1px solid var(--alex-border);
-      border-radius: var(--alex-radius-md);
+      background: var(--shell-surface);
+      border: 1px solid var(--shell-border);
+      border-radius: 10px;
       padding: 14px 16px;
     }
-    .stat strong { display: block; font-size: 1.55rem; font-family: var(--alex-font-mono); letter-spacing: var(--alex-tracking-heading); }
-    .stat span { color: var(--alex-text-muted); font-size: 0.78rem; }
+    .stat strong { display: block; font-size: 22px; font-family: var(--alex-font-mono); letter-spacing: -0.03em; }
+    .stat span { color: var(--shell-muted); font-size: 12px; }
 
     .gap-row {
       display: flex;
@@ -322,339 +541,393 @@ UI_HTML = """<!DOCTYPE html>
       align-items: center;
       gap: 12px;
       padding: 10px 12px;
-      border: 1px solid var(--alex-border);
-      border-radius: var(--alex-radius-sm);
-      background: var(--alex-bg);
+      border: 1px solid var(--shell-border);
+      border-radius: 8px;
+      background: var(--shell-bg);
       margin-bottom: 8px;
     }
 
-    footer {
+    .empty-state {
       text-align: center;
-      padding: 20px;
-      border-top: 1px solid var(--alex-border);
-      color: var(--alex-text-muted);
-      font-size: 0.8rem;
+      padding: 38px 24px;
+      border: 1px dashed var(--shell-border-bright);
+      border-radius: 10px;
+      background-color: var(--shell-surface);
     }
-    footer strong { color: var(--alex-text); }
+    .empty-state h3 { font-size: 15px; margin-bottom: 6px; }
+    .empty-state p { color: var(--shell-muted); font-size: 13px; margin-bottom: 14px; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 13, 18, 0.72);
+      backdrop-filter: blur(4px);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <img class="brand-logo logo-light" src="/brand/logo-light.svg" alt="Alexandria by AuronForge" />
-      <img class="brand-logo logo-dark" src="/brand/logo-dark.svg" alt="Alexandria by AuronForge" />
-      <span class="mcp-pill"><span class="mcp-dot"></span>MCP-First • Local</span>
-    </div>
+  <div class="app-shell">
+    <!-- UNIFIED TOPBAR (Ultron + Minerva AuronForge Shell) -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-lockup" onclick="showView('explore')">
+          <img class="brand-mark mark-dark" src="/brand/mark-dark.svg" alt="Alexandria Pharos Codex" />
+          <img class="brand-mark mark-light" src="/brand/mark-light.svg" alt="Alexandria Pharos Codex" />
+          <div class="brand-text">
+            <span class="brand-name">Alexandria</span>
+            <span class="brand-sub"><span class="endorse-dot"></span>by AuronForge</span>
+          </div>
+        </div>
+      </div>
 
-    <div class="header-right">
-      <nav class="tabs">
-        <button class="tab-btn active" onclick="showTab('explore', this)">Explorar</button>
-        <button class="tab-btn" onclick="showTab('inbox', this)">Inbox <span id="draft-badge" class="pill draft" style="margin-left:4px;">0</span></button>
-        <button class="tab-btn" onclick="showTab('obsidian', this)">Obsidian</button>
-        <button class="tab-btn" onclick="showTab('create', this)">+ Novo Registro</button>
-        <button class="tab-btn" onclick="showTab('mcp', this)">MCP &amp; Tokens</button>
-        <button class="tab-btn" onclick="showTab('doctor', this)">Telemetria &amp; Saúde</button>
-      </nav>
-      <button id="theme-btn" class="theme-toggle" onclick="toggleTheme()">Modo Escuro</button>
-    </div>
-  </header>
+      <div class="topbar-center">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="search-q" placeholder="Buscar playbooks, aprendizados, Obsidian ou FAQs..." autocomplete="off" onkeydown="if(event.key==='Enter'){ showView('explore'); runSearch(); }" />
+          <kbd>Ctrl K</kbd>
+        </div>
+      </div>
 
-  <div class="hero-strip alexandria-blueprint-grid">
-    <div class="hero-inner">
-      <p class="tagline">
-        <strong>Conhecimento preservado. Luz para cada decisão.</strong>
-        <span class="gold-dot">·</span>
-        Playbooks, Memória de Aprendizados, Obsidian &amp; FAQs via MCP
-      </p>
-      <span class="eyebrow">AuronForge AI Hub</span>
+      <div class="topbar-right">
+        <button class="status-pill" onclick="showView('mcp')" title="Servidor MCP ativo (stdio + Streamable HTTP)">
+          <span class="status-dot"></span>MCP:live
+        </button>
+        <button class="btn-primary" onclick="showView('create')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+          Novo
+        </button>
+        <button class="icon-btn" onclick="syncAll()" title="Sincronizar Knowledge Bases & Obsidian">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+        </button>
+        <button id="theme-btn" class="icon-btn" onclick="toggleTheme()" title="Alternar tema Claro / Escuro">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="main-grid">
+      <!-- LEFT SIDEBAR (Matches Ultron) -->
+      <aside class="sidebar">
+        <div class="sidebar-scroll">
+          <div class="sidebar-section">
+            <div class="section-label-row"><span class="section-label">Navegação</span></div>
+            <button class="nav-item active" data-view="explore" onclick="showView('explore')">
+              <span class="nav-item-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                <span>Biblioteca</span>
+              </span>
+            </button>
+            <button class="nav-item" data-view="inbox" onclick="showView('inbox')">
+              <span class="nav-item-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+                <span>Inbox de Curadoria</span>
+              </span>
+              <span id="draft-badge" class="pill draft">0</span>
+            </button>
+            <button class="nav-item" data-view="obsidian" onclick="showView('obsidian')">
+              <span class="nav-item-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                <span>Obsidian Vault</span>
+              </span>
+            </button>
+            <button class="nav-item" data-view="mcp" onclick="showView('mcp')">
+              <span class="nav-item-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></svg>
+                <span>MCP &amp; Tokens</span>
+              </span>
+            </button>
+            <button class="nav-item" data-view="doctor" onclick="showView('doctor')">
+              <span class="nav-item-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                <span>Telemetria &amp; Saúde</span>
+              </span>
+            </button>
+          </div>
+
+          <div class="sidebar-section">
+            <div class="section-label-row">
+              <span class="section-label">Knowledge Bases</span>
+              <button class="link-btn" onclick="showView('obsidian')">+ Conectar</button>
+            </div>
+            <div id="kb-list"></div>
+          </div>
+        </div>
+
+        <footer class="sidebar-footer">
+          <span class="endorse-dot"></span>
+          <span>by AuronForge</span>
+          <span class="version-tag">v1.0.0</span>
+        </footer>
+      </aside>
+
+      <!-- MAIN CONTENT PANE -->
+      <main class="workspace">
+        <div class="workspace-inner">
+          <!-- VIEW: EXPLORE -->
+          <section id="view-explore">
+            <div class="page-head">
+              <div>
+                <span class="eyebrow">AuronForge AI Hub · Memória &amp; Contexto</span>
+                <h1 id="explore-heading">Biblioteca de Conhecimento</h1>
+                <p>Conhecimento preservado. Luz para cada decisão.</p>
+              </div>
+              <button class="btn-primary" onclick="showView('create')">+ Novo Registro</button>
+            </div>
+
+            <div class="filter-bar">
+              <div class="chip-group" id="type-chips">
+                <button class="filter-chip active" onclick="setTypeFilter('', this)">Todos</button>
+                <button class="filter-chip" onclick="setTypeFilter('playbook', this)">Playbooks</button>
+                <button class="filter-chip" onclick="setTypeFilter('learning', this)">Learnings</button>
+                <button class="filter-chip" onclick="setTypeFilter('reference', this)">Contexto / Obsidian</button>
+                <button class="filter-chip" onclick="setTypeFilter('faq', this)">FAQs</button>
+              </div>
+            </div>
+
+            <div id="results"></div>
+          </section>
+
+          <!-- VIEW: INBOX -->
+          <section id="view-inbox" class="hidden">
+            <div class="page-head">
+              <div>
+                <span class="eyebrow">Ciclo Anti-Entropia</span>
+                <h1>Inbox de Curadoria</h1>
+                <p>Revise propostas de atualização de playbooks (diff) e rascunhos capturados por agentes MCP.</p>
+              </div>
+              <button class="btn-ghost" onclick="loadInbox()">Atualizar</button>
+            </div>
+            <div id="proposals-list" style="margin-bottom:18px;"></div>
+            <div id="inbox-list"></div>
+          </section>
+
+          <!-- VIEW: OBSIDIAN -->
+          <section id="view-obsidian" class="hidden">
+            <div class="page-head">
+              <div>
+                <span class="eyebrow">Second Brain · Obsidian-Native</span>
+                <h1>Configurar Obsidian Vault</h1>
+                <p>Detecte automaticamente seus Vaults locais ou conecte uma pasta Markdown com controle de leitura/escrita.</p>
+              </div>
+              <button class="btn-ghost" onclick="loadObsidian()">Redetectar Vaults</button>
+            </div>
+
+            <div class="grid-2col">
+              <div>
+                <div class="panel">
+                  <span class="eyebrow">Auto-Descoberta Local</span>
+                  <h3 style="margin:4px 0 10px;">Vaults Detectados no Obsidian</h3>
+                  <div id="obs-discovered"></div>
+                </div>
+                <div class="panel">
+                  <span class="eyebrow">Ativos na Alexandria</span>
+                  <h3 style="margin:4px 0 10px;">Obsidian Conectados</h3>
+                  <div id="obs-connected"></div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <span class="eyebrow">Conexão &amp; Permissões</span>
+                <h3 style="margin:4px 0 12px;">Conectar / Configurar Vault</h3>
+                <div class="form-group">
+                  <label>Caminho da pasta do Vault</label>
+                  <div class="row">
+                    <input id="obs-path" class="field mono" placeholder="C:/Users/seu-usuario/Documents/MeuVault" style="flex:1;" />
+                    <button class="btn-ghost" onclick="inspectObsidianVault()">Inspecionar</button>
+                  </div>
+                </div>
+                <div id="obs-inspect-result" style="margin-bottom:10px;"></div>
+                <div class="row">
+                  <div class="form-group" style="flex:1;"><label>Nome</label><input id="obs-name" class="field" placeholder="Obsidian Pessoal" /></div>
+                  <div class="form-group" style="flex:1;"><label>Slug (kb://...)</label><input id="obs-slug" class="field mono" placeholder="obsidian-pessoal" /></div>
+                </div>
+                <div class="row">
+                  <div class="form-group" style="flex:1;">
+                    <label>Modo de Acesso</label>
+                    <select id="obs-mode" class="field" onchange="toggleObsInboxField()">
+                      <option value="readonly">Somente Leitura (Seguro)</option>
+                      <option value="readwrite">Leitura &amp; Escrita (Subpasta Inbox)</option>
+                    </select>
+                  </div>
+                  <div id="obs-inbox-wrap" class="form-group hidden" style="flex:1;">
+                    <label>Subpasta Inbox</label>
+                    <input id="obs-inbox" class="field mono" value="_alexandria-inbox" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Pastas Ignoradas (separadas por vírgula)</label>
+                  <input id="obs-ignore" class="field mono" value=".obsidian, .trash, .git, templates" />
+                </div>
+                <button class="btn-primary" onclick="saveObsidianVault()">Salvar &amp; Sincronizar Vault</button>
+                <div id="obs-save-feedback"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW: CREATE -->
+          <section id="view-create" class="hidden">
+            <div class="page-head">
+              <div>
+                <span class="eyebrow">Captura Obsidian-Native · Secret Scanner Ativo</span>
+                <h1>Novo Registro de Conhecimento</h1>
+                <p>Salvo em Markdown com YAML frontmatter, validação de duplicatas e bloqueio automático de credenciais.</p>
+              </div>
+            </div>
+            <div class="panel" style="max-width:760px;">
+              <div class="row">
+                <div class="form-group" style="flex:1;"><label>Knowledge Base</label><select id="new-kb" class="field"></select></div>
+                <div class="form-group" style="flex:1;">
+                  <label>Tipo</label>
+                  <select id="new-type" class="field">
+                    <option value="learning">learning — Aprendizado / ADR / Bugfix</option>
+                    <option value="playbook">playbook — Procedimento / Checklist</option>
+                    <option value="faq">faq — Dúvida do Usuário (Q&amp;A)</option>
+                    <option value="reference">reference — Contexto / Second Brain</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group"><label>Título ou Pergunta Principal</label><input id="new-title" class="field" placeholder="Ex.: Como evitar lock de SQLite no Windows" /></div>
+              <div class="form-group"><label>Tags (separadas por vírgula)</label><input id="new-tags" class="field mono" placeholder="sqlite, windows, python, mcp" /></div>
+              <div class="form-group"><label>Conteúdo Markdown (aceita [[wikilinks]] e #tags)</label><textarea id="new-body" class="field" placeholder="Descreva contexto, passos ou solução..."></textarea></div>
+              <div class="row">
+                <button class="btn-primary" onclick="createDoc(false)">Salvar como Draft</button>
+                <button id="force-save-btn" class="btn-ghost hidden" onclick="createDoc(true)">Salvar mesmo assim</button>
+              </div>
+              <div id="create-feedback"></div>
+            </div>
+          </section>
+
+          <!-- VIEW: MCP & TOKENS -->
+          <section id="view-mcp" class="hidden">
+            <div class="page-head">
+              <div>
+                <span class="eyebrow">Protocolo MCP Nativo · stdio + Streamable HTTP</span>
+                <h1>MCP &amp; Tokens de Acesso</h1>
+                <p>Gerencie tokens Bearer com escopo por Knowledge Base e teste chamadas JSON-RPC 2.0 ao vivo.</p>
+              </div>
+            </div>
+            <div class="grid-2col">
+              <div class="panel">
+                <span class="eyebrow">Escopo por Knowledge Base</span>
+                <h3 style="margin:4px 0 10px;">Tokens Bearer (Streamable HTTP)</h3>
+                <div class="form-group"><label>Nome do Token</label><input id="tok-name" class="field" placeholder="Ex.: Agente Ultron / Suporte" /></div>
+                <div class="row">
+                  <div class="form-group" style="flex:1;"><label>KBs Permitidas</label><input id="tok-kbs" class="field mono" value="*" placeholder="playbooks,faqs ou *" /></div>
+                  <div class="form-group" style="width:160px;">
+                    <label>Permissões</label>
+                    <select id="tok-perms" class="field">
+                      <option value="read,write">Leitura + Escrita</option>
+                      <option value="read">Somente Leitura</option>
+                    </select>
+                  </div>
+                </div>
+                <button class="btn-primary" onclick="createToken()">Gerar Token</button>
+                <div id="tok-created"></div>
+                <div id="tok-list" style="margin-top:14px;"></div>
+              </div>
+
+              <div class="panel">
+                <span class="eyebrow">JSON-RPC 2.0 ao Vivo</span>
+                <h3 style="margin:4px 0 10px;">Playground MCP</h3>
+                <div class="form-group">
+                  <label>Authorization Bearer (opcional)</label>
+                  <input id="mcp-bearer" class="field mono" placeholder="alx_... (vazio = acesso local)" />
+                </div>
+                <div class="row" style="margin-bottom:12px;">
+                  <button class="btn-ghost mono" onclick="callMcpPreset('tools/list', {})">tools/list</button>
+                  <button class="btn-ghost mono" onclick="callMcpPreset('resources/list', {})">resources/list</button>
+                  <button class="btn-ghost mono" onclick="callMcpPreset('tools/call', {name:'list_knowledge_bases', arguments:{}})">list_kbs</button>
+                  <button class="btn-ghost mono" onclick="callMcpPreset('tools/call', {name:'get_project_briefing', arguments:{project:'alexandria-demo'}})">briefing</button>
+                  <button class="btn-ghost mono" onclick="callMcpPreset('tools/call', {name:'answer_faq', arguments:{question:'como conectar obsidian'}})">answer_faq</button>
+                </div>
+                <pre id="mcp-output" class="code">Selecione uma chamada MCP acima para inspecionar o JSON-RPC...</pre>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW: TELEMETRIA & SAÚDE -->
+          <section id="view-doctor" class="hidden">
+            <div class="page-head">
+              <div>
+                <span class="eyebrow">Observabilidade &amp; Anti-Entropia</span>
+                <h1>Telemetria &amp; Saúde da Base</h1>
+                <p>Acompanhe Top Hits, taxa de resolução de buscas, alertas de revisão e lacunas de dúvidas.</p>
+              </div>
+              <button class="btn-ghost" onclick="loadDoctor()">Atualizar</button>
+            </div>
+            <div id="doctor-content"></div>
+          </section>
+        </div>
+      </main>
     </div>
   </div>
 
-  <main>
-    <!-- TAB: EXPLORE -->
-    <section id="tab-explore">
-      <div class="grid-2">
-        <aside class="panel">
-          <div class="row" style="justify-content:space-between;margin-bottom:12px;">
-            <span class="eyebrow">Knowledge Bases</span>
-            <button class="secondary" onclick="syncAll()">Sincronizar</button>
-          </div>
-          <div id="kb-list"></div>
-          <hr style="border:none;border-top:1px solid var(--alex-border);margin:14px 0;" />
-          <details>
-            <summary style="cursor:pointer;font-size:0.82rem;font-weight:600;color:var(--alex-accent);">+ Nova KB / Conectar Obsidian</summary>
-            <div style="margin-top:10px;">
-              <div class="form-group"><label>Slug (ex: meu-obsidian)</label><input id="kb-slug" placeholder="obsidian-pessoal" /></div>
-              <div class="form-group"><label>Nome</label><input id="kb-name" placeholder="Obsidian Second Brain" /></div>
-              <div class="form-group">
-                <label>Tipo</label>
-                <select id="kb-kind">
-                  <option value="obsidian">obsidian (Vault externo)</option>
-                  <option value="context">context (Base para IAs)</option>
-                  <option value="playbooks">playbooks</option>
-                  <option value="learnings">learnings</option>
-                  <option value="faq">faq</option>
-                </select>
-              </div>
-              <div class="form-group"><label>Caminho (opcional p/ KB interna; absoluto p/ Vault Obsidian)</label><input id="kb-path" placeholder="C:/Users/.../MeuVault" /></div>
-              <button class="primary" style="width:100%;" onclick="registerKb()">Registrar &amp; Sincronizar</button>
-              <div id="kb-feedback"></div>
-            </div>
-          </details>
-        </aside>
-
+  <!-- MODAL DE EDIÇÃO -->
+  <div id="edit-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeEditModal()">
+    <div class="panel" style="width:100%;max-width:720px;margin:0;">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px;">
         <div>
-          <div class="panel">
-            <div class="row">
-              <input id="search-q" placeholder="Buscar em playbooks, aprendizados, contexto Obsidian ou dúvidas..." onkeydown="if(event.key==='Enter') runSearch()" style="flex:1;min-width:220px;" />
-              <select id="search-type" style="width:185px;">
-                <option value="">Todos os tipos</option>
-                <option value="playbook">playbook</option>
-                <option value="learning">learning</option>
-                <option value="reference">reference (Obsidian/Contexto)</option>
-                <option value="faq">faq (Dúvidas)</option>
-              </select>
-              <button class="primary" onclick="runSearch()">Buscar</button>
-            </div>
-          </div>
-          <div id="results"></div>
+          <span class="eyebrow mono" id="edit-doc-id"></span>
+          <h3 style="margin-top:2px;">Editar Documento</h3>
         </div>
+        <button class="btn-ghost" onclick="closeEditModal()">Fechar</button>
       </div>
-    </section>
-
-    <!-- TAB: INBOX DE CURADORIA -->
-    <section id="tab-inbox" class="hidden">
-      <div class="panel">
-        <div class="row" style="justify-content:space-between;margin-bottom:14px;">
-          <div>
-            <span class="eyebrow">Ciclo Anti-Entropia • Revisão Humana</span>
-            <h2 style="margin:4px 0 0;letter-spacing:var(--alex-tracking-heading);">Inbox de Curadoria (Propostas &amp; Drafts)</h2>
-          </div>
-          <button class="secondary" onclick="loadInbox()">Atualizar Inbox</button>
-        </div>
-        <div id="proposals-list" style="margin-bottom:18px;"></div>
-        <div id="inbox-list"></div>
+      <div class="form-group"><label>Título</label><input id="edit-title" class="field" /></div>
+      <div class="form-group"><label>Tags (vírgula)</label><input id="edit-tags" class="field mono" /></div>
+      <div class="form-group"><label>Conteúdo Markdown</label><textarea id="edit-body" class="field" style="min-height:200px;"></textarea></div>
+      <div class="row">
+        <button class="btn-primary" onclick="saveEdit()">Salvar Nova Versão</button>
+        <button class="btn-ghost" onclick="closeEditModal()">Cancelar</button>
       </div>
-    </section>
-
-    <!-- TAB: OBSIDIAN SECOND BRAIN SETUP -->
-    <section id="tab-obsidian" class="hidden">
-      <div class="grid-2" style="grid-template-columns: 1fr 1.15fr;">
-        <div>
-          <div class="panel">
-            <div class="row" style="justify-content:space-between;margin-bottom:10px;">
-              <div>
-                <span class="eyebrow">Auto-Descoberta Local</span>
-                <h2 style="margin:4px 0 0;letter-spacing:var(--alex-tracking-heading);">Vaults Detectados no Obsidian</h2>
-              </div>
-              <button class="secondary" onclick="loadObsidian()">Redetectar</button>
-            </div>
-            <p style="color:var(--alex-text-secondary);font-size:0.86rem;margin-top:0;">
-              A Alexandria lê a lista de vaults configurados no seu Obsidian local (somente leitura) para conectar seu Second Brain em 1 clique.
-            </p>
-            <div id="obs-discovered"></div>
-          </div>
-
-          <div class="panel">
-            <span class="eyebrow">Vaults Ativos na Alexandria</span>
-            <h2 style="margin:4px 0 12px;letter-spacing:var(--alex-tracking-heading);">Obsidian Conectados</h2>
-            <div id="obs-connected"></div>
-          </div>
-        </div>
-
-        <div class="panel">
-          <span class="eyebrow">Configuração de Vault • Obsidian-Native</span>
-          <h2 style="margin:4px 0 14px;letter-spacing:var(--alex-tracking-heading);">Conectar ou Configurar Vault do Obsidian</h2>
-          <div class="form-group">
-            <label>Caminho da pasta do Vault do Obsidian</label>
-            <div class="row">
-              <input id="obs-path" class="mono" placeholder="C:/Users/seu-usuario/Documents/MeuVault" style="flex:1;" />
-              <button class="secondary" onclick="inspectObsidianVault()">Inspecionar Pasta</button>
-            </div>
-          </div>
-          <div id="obs-inspect-result" style="margin-bottom:12px;"></div>
-
-          <div class="row">
-            <div class="form-group" style="flex:1;">
-              <label>Nome do Vault na Alexandria</label>
-              <input id="obs-name" placeholder="Ex.: Obsidian Pessoal" />
-            </div>
-            <div class="form-group" style="flex:1;">
-              <label>Slug da KB (URI kb://...)</label>
-              <input id="obs-slug" class="mono" placeholder="Ex.: obsidian-pessoal" />
-            </div>
-          </div>
-
-          <div class="row">
-            <div class="form-group" style="flex:1;">
-              <label>Modo de Acesso ao Vault</label>
-              <select id="obs-mode" onchange="toggleObsInboxField()">
-                <option value="readonly">Somente Leitura (Seguro — nunca altera seu Vault)</option>
-                <option value="readwrite">Leitura &amp; Escrita (Agentes podem salvar rascunhos no Vault)</option>
-              </select>
-            </div>
-            <div id="obs-inbox-wrap" class="form-group hidden" style="flex:1;">
-              <label>Subpasta Inbox p/ novos rascunhos</label>
-              <input id="obs-inbox" class="mono" value="_alexandria-inbox" placeholder="_alexandria-inbox" />
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label>Pastas ignoradas na sincronização (separadas por vírgula)</label>
-            <input id="obs-ignore" class="mono" value=".obsidian, .trash, .git, templates" />
-          </div>
-
-          <button class="primary" onclick="saveObsidianVault()">Salvar &amp; Sincronizar Vault</button>
-          <div id="obs-save-feedback"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB: CREATE -->
-    <section id="tab-create" class="hidden">
-      <div class="panel" style="max-width:780px;">
-        <span class="eyebrow">Captura Obsidian-Native • Secret Scanner Ativo</span>
-        <h2 style="margin:6px 0 16px;letter-spacing:var(--alex-tracking-heading);">Registrar Conhecimento na Alexandria</h2>
-        <div class="row">
-          <div class="form-group" style="flex:1;">
-            <label>Knowledge Base</label>
-            <select id="new-kb"></select>
-          </div>
-          <div class="form-group" style="flex:1;">
-            <label>Tipo de Conhecimento</label>
-            <select id="new-type">
-              <option value="learning">learning — Aprendizado / ADR / Bugfix</option>
-              <option value="playbook">playbook — Procedimento / Checklist</option>
-              <option value="faq">faq — Dúvida do Usuário (Q&amp;A)</option>
-              <option value="reference">reference — Contexto / Second Brain</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-group">
-          <label>Título ou Pergunta Principal</label>
-          <input id="new-title" placeholder="Ex.: Como evitar lock de SQLite no Windows" />
-        </div>
-        <div class="form-group">
-          <label>Tags (separadas por vírgula)</label>
-          <input id="new-tags" placeholder="sqlite, windows, python, mcp" />
-        </div>
-        <div class="form-group">
-          <label>Conteúdo em Markdown (aceita [[wikilinks]] e #tags — credenciais são bloqueadas automaticamente)</label>
-          <textarea id="new-body" placeholder="Descreva o contexto, passos ou solução. Você pode conectar notas usando [[Como Usar a Alexandria nos Projetos]]."></textarea>
-        </div>
-        <div class="row">
-          <button class="primary" onclick="createDoc(false)">Salvar como Draft</button>
-          <button id="force-save-btn" class="secondary hidden" onclick="createDoc(true)">Salvar mesmo assim (ignorar duplicata)</button>
-        </div>
-        <div id="create-feedback"></div>
-      </div>
-    </section>
-
-    <!-- TAB: MCP & TOKENS (STREAMABLE HTTP) -->
-    <section id="tab-mcp" class="hidden">
-      <div class="grid-2" style="grid-template-columns: 1fr 1fr;">
-        <div class="panel">
-          <span class="eyebrow">Streamable HTTP • Escopo por Knowledge Base</span>
-          <h2 style="margin:6px 0 8px;letter-spacing:var(--alex-tracking-heading);">Tokens de Acesso MCP</h2>
-          <p style="color:var(--alex-text-secondary);margin-top:0;font-size:0.86rem;">
-            Crie tokens Bearer restritos a KBs específicas (ex.: liberar apenas <code>playbooks,faqs</code> para um agente externo).
-          </p>
-          <div class="row" style="margin-bottom:10px;">
-            <input id="tok-name" placeholder="Nome (ex: Agente Suporte)" style="flex:1;" />
-            <input id="tok-kbs" placeholder="KBs (ex: playbooks,faqs ou *)" value="*" style="flex:1;" />
-            <select id="tok-perms" style="width:150px;">
-              <option value="read,write">Leitura + Escrita</option>
-              <option value="read">Somente Leitura</option>
-            </select>
-            <button class="primary" onclick="createToken()">Gerar Token</button>
-          </div>
-          <div id="tok-created"></div>
-          <div id="tok-list" style="margin-top:12px;"></div>
-        </div>
-
-        <div class="panel">
-          <span class="eyebrow">Protocolo MCP Nativo • JSON-RPC 2.0</span>
-          <h2 style="margin:6px 0 8px;letter-spacing:var(--alex-tracking-heading);">Playground MCP ao Vivo</h2>
-          <div class="form-group">
-            <label>Authorization Bearer Token (opcional — teste restrição por KB!)</label>
-            <input id="mcp-bearer" class="mono" placeholder="alx_... (vazio = acesso local completo)" />
-          </div>
-          <div class="row" style="margin-bottom:12px;">
-            <button class="secondary mono" onclick="callMcpPreset('tools/list', {})">tools/list</button>
-            <button class="secondary mono" onclick="callMcpPreset('resources/list', {})">resources/list</button>
-            <button class="secondary mono" onclick="callMcpPreset('tools/call', {name:'list_knowledge_bases', arguments:{}})">list_knowledge_bases</button>
-            <button class="secondary mono" onclick="callMcpPreset('tools/call', {name:'get_project_briefing', arguments:{project:'alexandria-demo'}})">get_project_briefing</button>
-            <button class="secondary mono" onclick="callMcpPreset('tools/call', {name:'answer_faq', arguments:{question:'como conectar obsidian'}})">answer_faq</button>
-          </div>
-          <pre id="mcp-output" class="code">Selecione uma chamada MCP acima para inspecionar o retorno JSON-RPC...</pre>
-        </div>
-      </div>
-    </section>
-
-    <!-- MODAL DE EDIÇÃO -->
-    <div id="edit-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeEditModal()">
-      <div class="panel" style="width:100%;max-width:740px;margin:0;box-shadow:var(--alex-shadow-md);">
-        <div class="row" style="justify-content:space-between;margin-bottom:12px;">
-          <div>
-            <span class="eyebrow mono" id="edit-doc-id"></span>
-            <h2 style="margin:2px 0 0;">Editar Documento (Markdown Obsidian-Native)</h2>
-          </div>
-          <button class="secondary" onclick="closeEditModal()">Fechar</button>
-        </div>
-        <div class="form-group"><label>Título</label><input id="edit-title" /></div>
-        <div class="form-group"><label>Tags (separadas por vírgula)</label><input id="edit-tags" /></div>
-        <div class="form-group"><label>Conteúdo Markdown</label><textarea id="edit-body" style="min-height:200px;"></textarea></div>
-        <div class="row">
-          <button class="primary" onclick="saveEdit()">Salvar Nova Versão</button>
-          <button class="secondary" onclick="closeEditModal()">Cancelar</button>
-        </div>
-        <div id="edit-feedback"></div>
-      </div>
+      <div id="edit-feedback"></div>
     </div>
-
-    <!-- TAB: DOCTOR -->
-    <section id="tab-doctor" class="hidden">
-      <div class="panel">
-        <div class="row" style="justify-content:space-between;margin-bottom:16px;">
-          <div>
-            <span class="eyebrow">Anti-Entropia &amp; Observabilidade</span>
-            <h2 style="margin:4px 0 0;letter-spacing:var(--alex-tracking-heading);">Saúde da Base &amp; Lacunas de Conhecimento</h2>
-          </div>
-          <button class="secondary" onclick="loadDoctor()">Atualizar Diagnóstico</button>
-        </div>
-        <div id="doctor-content"></div>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <strong>Alexandria</strong> by AuronForge <span class="gold-dot">·</span>
-    Parte do ecossistema <strong>AuronForge AI Hub</strong> (Ultron · Minerva · Alexandria)
-  </footer>
+  </div>
 
   <script>
     let selectedKb = "";
+    let selectedType = "";
 
     function applyTheme(theme) {
       document.documentElement.setAttribute("data-theme", theme);
       localStorage.setItem("alexandria-theme", theme);
-      document.getElementById("theme-btn").textContent = theme === "dark" ? "Modo Claro" : "Modo Escuro";
     }
     function toggleTheme() {
-      const current = document.documentElement.getAttribute("data-theme") || "light";
+      const current = document.documentElement.getAttribute("data-theme") || "dark";
       applyTheme(current === "dark" ? "light" : "dark");
     }
-    applyTheme(localStorage.getItem("alexandria-theme") || "light");
+    applyTheme(localStorage.getItem("alexandria-theme") || "dark");
 
-    function showTab(name, btn) {
-      document.querySelectorAll("main > section").forEach(s => s.classList.add("hidden"));
-      document.getElementById("tab-" + name).classList.remove("hidden");
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      if (btn) btn.classList.add("active");
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        document.getElementById("search-q").focus();
+      } else if (e.key === "Escape") {
+        closeEditModal();
+      }
+    });
+
+    function showView(name) {
+      document.querySelectorAll(".workspace-inner > section").forEach(s => s.classList.add("hidden"));
+      document.getElementById("view-" + name).classList.remove("hidden");
+      document.querySelectorAll(".nav-item[data-view]").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-view") === name);
+      });
       if (name === "doctor") loadDoctor();
       if (name === "inbox") loadInbox();
       if (name === "mcp") loadTokens();
       if (name === "obsidian") loadObsidian();
+    }
+
+    function setTypeFilter(type, btn) {
+      selectedType = type;
+      document.querySelectorAll("#type-chips .filter-chip").forEach(c => c.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      runSearch();
     }
 
     function statusLabel(status) {
@@ -667,14 +940,14 @@ UI_HTML = """<!DOCTYPE html>
       const data = await res.json();
       const list = document.getElementById("kb-list");
       const select = document.getElementById("new-kb");
-      list.innerHTML = `<div class="kb-item ${selectedKb === "" ? "active" : ""}" onclick="selectKb('')">
-        <strong>Todas as Knowledge Bases</strong><small>kb://* • busca unificada</small></div>`;
+      list.innerHTML = `<button class="nav-item ${selectedKb === "" ? "active" : ""}" onclick="selectKb('')">
+        <span class="nav-item-left"><span class="kb-dot mixed"></span><span>Todas as KBs</span></span>
+      </button>`;
       select.innerHTML = "";
       data.knowledgeBases.forEach(kb => {
-        list.innerHTML += `<div class="kb-item ${selectedKb === kb.slug ? "active" : ""}" onclick="selectKb('${kb.slug}')">
-          <strong>${escapeHtml(kb.name)}</strong>
-          <small>kb://${escapeHtml(kb.slug)} • ${escapeHtml(kb.kind)}</small>
-        </div>`;
+        list.innerHTML += `<button class="nav-item ${selectedKb === kb.slug ? "active" : ""}" onclick="selectKb('${kb.slug}')">
+          <span class="nav-item-left"><span class="kb-dot ${escapeHtml(kb.kind)}"></span><span>${escapeHtml(kb.name)}</span></span>
+        </button>`;
         if (!kb.readOnly) {
           select.innerHTML += `<option value="${escapeHtml(kb.slug)}">${escapeHtml(kb.name)} (kb://${escapeHtml(kb.slug)})</option>`;
         }
@@ -683,17 +956,20 @@ UI_HTML = """<!DOCTYPE html>
 
     function selectKb(slug) {
       selectedKb = slug;
+      document.getElementById("explore-heading").textContent = slug ? ("kb://" + slug) : "Biblioteca de Conhecimento";
+      showView("explore");
       loadKbs();
       runSearch();
     }
 
     function searchByWikilink(title) {
       document.getElementById("search-q").value = title;
+      showView("explore");
       runSearch();
     }
 
     function prefillFaqFromGap(query) {
-      showTab("create", document.querySelectorAll(".tab-btn")[1]);
+      showView("create");
       document.getElementById("new-kb").value = "faqs";
       document.getElementById("new-type").value = "faq";
       document.getElementById("new-title").value = query;
@@ -702,8 +978,7 @@ UI_HTML = """<!DOCTYPE html>
 
     async function runSearch() {
       const q = document.getElementById("search-q").value;
-      const type = document.getElementById("search-type").value;
-      const params = new URLSearchParams({ q, kb: selectedKb, type, detail: "full" });
+      const params = new URLSearchParams({ q, kb: selectedKb, type: selectedType, detail: "full" });
       const res = await fetch("/api/search?" + params.toString());
       const data = await res.json();
       const container = document.getElementById("results");
@@ -711,8 +986,8 @@ UI_HTML = """<!DOCTYPE html>
         container.innerHTML = `
           <div class="empty-state alexandria-blueprint-grid">
             <h3>Nenhum conhecimento encontrado</h3>
-            <p>A busca <code>${escapeHtml(q || "*")}</code> foi registrada em <strong>Saúde &amp; Lacunas</strong> para ajudar você a descobrir novas dúvidas e conteúdos faltantes.</p>
-            ${q ? `<button class="primary" onclick="prefillFaqFromGap('${escapeHtml(q).replace(/'/g, "\\'")}')">Criar FAQ a partir desta dúvida</button>` : ""}
+            <p>A busca <code>${escapeHtml(q || "*")}</code> foi registrada em <strong>Telemetria &amp; Saúde</strong> como lacuna de conhecimento.</p>
+            ${q ? `<button class="btn-primary" onclick="prefillFaqFromGap('${escapeHtml(q).replace(/'/g, "\\'")}')">Criar FAQ a partir desta dúvida</button>` : ""}
           </div>`;
         return;
       }
@@ -732,67 +1007,62 @@ UI_HTML = """<!DOCTYPE html>
               </div>
             </div>
             <div class="row">
-              <button class="secondary" onclick="openEditModalById('${escapeHtml(doc.id).replace(/'/g, "\\'")}')">Editar</button>
-              <button class="secondary" onclick="setStatus('${doc.id}', 'validated')">Validar</button>
-              <button class="secondary" onclick="setStatus('${doc.id}', 'canonical')">Tornar Canônico</button>
-              ${doc.type !== 'playbook' ? `<button class="secondary" onclick="promoteToPlaybook('${doc.id}', '${escapeHtml(doc.title).replace(/'/g, "\\'")}')">→ Playbook</button>` : ""}
-              <button class="secondary" onclick="setStatus('${doc.id}', 'deprecated')">Depreciar</button>
+              <button class="btn-ghost" onclick="openEditModalById('${escapeHtml(doc.id).replace(/'/g, "\\'")}')">Editar</button>
+              <button class="btn-ghost" onclick="setStatus('${doc.id}', 'validated')">Validar</button>
+              <button class="btn-ghost" onclick="setStatus('${doc.id}', 'canonical')">Canônico</button>
+              ${doc.type !== 'playbook' ? `<button class="btn-ghost" onclick="promoteToPlaybook('${doc.id}', '${escapeHtml(doc.title).replace(/'/g, "\\'")}')">→ Playbook</button>` : ""}
+              <button class="btn-ghost" onclick="setStatus('${doc.id}', 'deprecated')">Depreciar</button>
             </div>
           </div>
           <div class="doc-body">${escapeHtml(doc.body || doc.summary || "")}</div>
-          <div class="row" style="justify-content:space-between;margin-top:10px;">
+          <div class="row" style="justify-content:space-between;">
             <div class="row">
-              <button class="secondary" onclick="sendFeedback('${doc.id}', 'helpful')">👍 Útil (${(doc.feedback && doc.feedback.helpful) || 0})</button>
-              <button class="secondary" onclick="sendFeedback('${doc.id}', 'outdated')">⚠ Desatualizado (${(doc.feedback && doc.feedback.outdated) || 0})</button>
-              <button class="secondary" onclick="sendFeedback('${doc.id}', 'failed')">✕ Falhou (${(doc.feedback && doc.feedback.failed) || 0})</button>
+              <button class="btn-ghost" onclick="sendFeedback('${doc.id}', 'helpful')">✓ Útil (${(doc.feedback && doc.feedback.helpful) || 0})</button>
+              <button class="btn-ghost" onclick="sendFeedback('${doc.id}', 'outdated')">▲ Desatualizado (${(doc.feedback && doc.feedback.outdated) || 0})</button>
+              <button class="btn-ghost" onclick="sendFeedback('${doc.id}', 'failed')">✕ Falhou (${(doc.feedback && doc.feedback.failed) || 0})</button>
             </div>
-            ${(doc.backlinks && doc.backlinks.length) ? `<div class="row" style="font-size:0.78rem;color:var(--alex-text-muted);">Referenciado por: ${doc.backlinks.map(b => `<span class="wikilink-chip" onclick="searchByWikilink('${escapeHtml(b.title).replace(/'/g, "\\'")}')">[[${escapeHtml(b.title)}]]</span>`).join(" ")}</div>` : ""}
+            ${(doc.backlinks && doc.backlinks.length) ? `<div class="row" style="font-size:12px;color:var(--shell-muted);">Backlinks: ${doc.backlinks.map(b => `<span class="wikilink-chip" onclick="searchByWikilink('${escapeHtml(b.title).replace(/'/g, "\\'")}')">[[${escapeHtml(b.title)}]]</span>`).join(" ")}</div>` : ""}
           </div>
         </div>
       `).join("");
     }
 
     async function sendFeedback(id, outcome) {
-      await fetch("/api/documents/feedback", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({ id, outcome })
-      });
+      await fetch("/api/documents/feedback", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ id, outcome }) });
       runSearch();
     }
 
     async function promoteToPlaybook(sourceId, sourceTitle) {
       const title = prompt("Título do novo Playbook consolidado:", "Playbook — " + sourceTitle);
       if (!title) return;
-      await fetch("/api/documents/promote", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({ sourceIds: [sourceId], title })
-      });
+      await fetch("/api/documents/promote", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ sourceIds: [sourceId], title }) });
       await loadInbox();
       runSearch();
     }
 
-    async function registerKb() {
-      const fb = document.getElementById("kb-feedback");
-      const payload = {
-        slug: document.getElementById("kb-slug").value.trim(),
-        name: document.getElementById("kb-name").value.trim(),
-        kind: document.getElementById("kb-kind").value,
-        path: document.getElementById("kb-path").value.trim()
-      };
-      const res = await fetch("/api/kbs", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        fb.innerHTML = `<div class="alert err">${escapeHtml(data.error || "Erro ao registrar KB")}</div>`;
-        return;
+    async function setStatus(id, status) {
+      let reason = undefined;
+      let supersededBy = undefined;
+      if (status === "deprecated") {
+        reason = prompt("Motivo da depreciação (opcional):", "Substituído por versão mais recente") || undefined;
+        supersededBy = prompt("ID do documento substituto (opcional):", "") || undefined;
       }
-      fb.innerHTML = `<div class="alert ok">KB registrada! ${data.sync.indexed} docs indexados.</div>`;
-      await loadKbs();
+      await fetch("/api/documents/status", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ id, status, reason, supersededBy }) });
+      runSearch();
+    }
+
+    function renderDiffHtml(diffText) {
+      return escapeHtml(diffText || "(sem alterações)").split("\\n").map(line => {
+        if (line.startsWith("+") && !line.startsWith("+++")) return `<div style="color:#34d399;">${line}</div>`;
+        if (line.startsWith("-") && !line.startsWith("---")) return `<div style="color:#f87171;">${line}</div>`;
+        if (line.startsWith("@@")) return `<div style="color:#71d1f6;">${line}</div>`;
+        return `<div>${line}</div>`;
+      }).join("");
+    }
+
+    async function resolveProposal(id, decision) {
+      await fetch("/api/proposals/resolve", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ id, decision }) });
+      await loadInbox();
       runSearch();
     }
 
@@ -802,20 +1072,18 @@ UI_HTML = """<!DOCTYPE html>
       const proposals = (await propRes.json()).proposals || [];
       document.getElementById("draft-badge").textContent = drafts.length + proposals.length;
 
-      const propContainer = document.getElementById("proposals-list");
-      propContainer.innerHTML = proposals.length
-        ? `<h3 style="margin:0 0 10px;letter-spacing:var(--alex-tracking-heading);">Propostas de Atualização de Playbooks (${proposals.length})</h3>` +
-          proposals.map(p => `
-            <div class="doc-card" style="border-color:var(--alex-accent);">
+      document.getElementById("proposals-list").innerHTML = proposals.length
+        ? `<h3 style="margin-bottom:10px;">Propostas de Atualização (${proposals.length})</h3>` + proposals.map(p => `
+            <div class="doc-card" style="border-color:var(--shell-primary);">
               <div class="doc-header">
                 <div>
-                  <span class="eyebrow mono">${escapeHtml(p.docId)} • ${escapeHtml(p.id)}</span>
+                  <span class="eyebrow mono">${escapeHtml(p.docId)} · ${escapeHtml(p.id)}</span>
                   <h3 class="doc-title">${escapeHtml(p.proposedTitle)}</h3>
-                  ${p.reason ? `<p style="margin:0 0 8px;font-size:0.84rem;color:var(--alex-text-secondary);">Motivo: ${escapeHtml(p.reason)}</p>` : ""}
+                  ${p.reason ? `<p style="font-size:12.5px;color:var(--shell-muted);">${escapeHtml(p.reason)}</p>` : ""}
                 </div>
                 <div class="row">
-                  <button class="primary" onclick="resolveProposal('${p.id}', 'approved')">Aprovar &amp; Aplicar</button>
-                  <button class="secondary" onclick="resolveProposal('${p.id}', 'rejected')">Rejeitar</button>
+                  <button class="btn-primary" onclick="resolveProposal('${p.id}', 'approved')">Aprovar &amp; Aplicar</button>
+                  <button class="btn-ghost" onclick="resolveProposal('${p.id}', 'rejected')">Rejeitar</button>
                 </div>
               </div>
               <pre class="code" style="margin-top:8px;">${renderDiffHtml(p.diff)}</pre>
@@ -825,69 +1093,28 @@ UI_HTML = """<!DOCTYPE html>
 
       const container = document.getElementById("inbox-list");
       if (!drafts.length && !proposals.length) {
-        container.innerHTML = `<div class="empty-state alexandria-blueprint-grid">
-          <h3>✓ Inbox zerada</h3>
-          <p>Nenhuma proposta ou rascunho pendente de curadoria. Tudo validado ou canônico.</p>
-        </div>`;
+        container.innerHTML = `<div class="empty-state alexandria-blueprint-grid"><h3>✓ Inbox zerada</h3><p>Nenhuma proposta ou rascunho pendente de curadoria.</p></div>`;
         return;
       }
       container.innerHTML = drafts.length
-        ? `<h3 style="margin:0 0 10px;letter-spacing:var(--alex-tracking-heading);">Rascunhos Capturados (${drafts.length})</h3>` +
-          drafts.map(doc => `
+        ? `<h3 style="margin-bottom:10px;">Rascunhos Capturados (${drafts.length})</h3>` + drafts.map(doc => `
             <div class="doc-card">
               <div class="doc-header">
                 <div>
-                  <span class="eyebrow mono">kb://${escapeHtml(doc.kb)} • ${escapeHtml(doc.id)}</span>
+                  <span class="eyebrow mono">kb://${escapeHtml(doc.kb)} · ${escapeHtml(doc.id)}</span>
                   <h3 class="doc-title">${escapeHtml(doc.title)}</h3>
-                  <div class="meta">
-                    <span class="pill draft">○ draft</span>
-                    <span class="pill kind-${doc.type}">[${doc.type}]</span>
-                  </div>
+                  <div class="meta"><span class="pill draft">○ draft</span><span class="pill kind-${doc.type}">[${doc.type}]</span></div>
                 </div>
                 <div class="row">
-                  <button class="primary" onclick="setStatus('${doc.id}', 'validated').then(loadInbox)">Aprovar (Validado)</button>
-                  <button class="secondary" onclick="setStatus('${doc.id}', 'canonical').then(loadInbox)">Tornar Canônico</button>
-                  <button class="secondary" onclick="setStatus('${doc.id}', 'deprecated').then(loadInbox)">Descartar</button>
+                  <button class="btn-primary" onclick="setStatus('${doc.id}', 'validated').then(loadInbox)">Validar</button>
+                  <button class="btn-ghost" onclick="setStatus('${doc.id}', 'canonical').then(loadInbox)">Canônico</button>
+                  <button class="btn-ghost" onclick="setStatus('${doc.id}', 'deprecated').then(loadInbox)">Descartar</button>
                 </div>
               </div>
               <div class="doc-body">${escapeHtml(doc.body || "")}</div>
             </div>
           `).join("")
         : "";
-    }
-
-    async function setStatus(id, status) {
-      let reason = undefined;
-      let supersededBy = undefined;
-      if (status === "deprecated") {
-        reason = prompt("Motivo da depreciação (opcional):", "Substituído por versão mais recente") || undefined;
-        supersededBy = prompt("ID do documento substituto (opcional, ex: playbooks/novo-guia):", "") || undefined;
-      }
-      await fetch("/api/documents/status", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({ id, status, reason, supersededBy })
-      });
-      runSearch();
-    }
-
-    function renderDiffHtml(diffText) {
-      return escapeHtml(diffText || "(sem alterações de texto)").split("\\n").map(line => {
-        if (line.startsWith("+") && !line.startsWith("+++")) return `<div style="color:#34d399;">${line}</div>`;
-        if (line.startsWith("-") && !line.startsWith("---")) return `<div style="color:#f87171;">${line}</div>`;
-        if (line.startsWith("@@")) return `<div style="color:#71d1f6;">${line}</div>`;
-        return `<div>${line}</div>`;
-      }).join("");
-    }
-
-    async function resolveProposal(id, decision) {
-      await fetch("/api/proposals/resolve", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({ id, decision })
-      });
-      await loadInbox();
-      runSearch();
     }
 
     async function createDoc(force = false) {
@@ -901,16 +1128,12 @@ UI_HTML = """<!DOCTYPE html>
         tags: document.getElementById("new-tags").value.split(",").map(s => s.trim()).filter(Boolean),
         force
       };
-      const res = await fetch("/api/documents", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify(payload)
-      });
+      const res = await fetch("/api/documents", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload) });
       const data = await res.json();
       if (res.status === 409 && data.duplicateDetected) {
         forceBtn.classList.remove("hidden");
-        const candList = (data.candidates || []).map(c => `<li><code>${escapeHtml(c.id)}</code> — ${escapeHtml(c.title)} (similaridade ${Math.round(c.similarity * 100)}%)</li>`).join("");
-        fb.innerHTML = `<div class="alert err"><strong>Possível duplicata detectada:</strong> ${escapeHtml(data.error)}<ul style="margin:6px 0 0 18px;">${candList}</ul></div>`;
+        const candList = (data.candidates || []).map(c => `<li><code>${escapeHtml(c.id)}</code> — ${escapeHtml(c.title)} (${Math.round(c.similarity * 100)}%)</li>`).join("");
+        fb.innerHTML = `<div class="alert err"><strong>Possível duplicata:</strong> ${escapeHtml(data.error)}<ul style="margin:6px 0 0 18px;">${candList}</ul></div>`;
         return;
       }
       forceBtn.classList.add("hidden");
@@ -918,7 +1141,7 @@ UI_HTML = """<!DOCTYPE html>
         fb.innerHTML = `<div class="alert err">${escapeHtml(data.error || "Erro ao salvar")}</div>`;
         return;
       }
-      fb.innerHTML = `<div class="alert ok">Registrado em <code>${escapeHtml(data.document.id)}</code> como <strong>○ draft</strong> em Markdown Obsidian-Native.</div>`;
+      fb.innerHTML = `<div class="alert ok">Registrado em <code>${escapeHtml(data.document.id)}</code> como <strong>○ draft</strong>.</div>`;
       document.getElementById("new-title").value = "";
       document.getElementById("new-body").value = "";
       loadInbox();
@@ -931,14 +1154,11 @@ UI_HTML = """<!DOCTYPE html>
     }
 
     function toggleObsInboxField() {
-      const mode = document.getElementById("obs-mode").value;
-      document.getElementById("obs-inbox-wrap").classList.toggle("hidden", mode !== "readwrite");
+      document.getElementById("obs-inbox-wrap").classList.toggle("hidden", document.getElementById("obs-mode").value !== "readwrite");
     }
-
     function slugifyClient(text) {
       return String(text).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "obsidian-vault";
     }
-
     function pickDiscoveredVault(name, vaultPath) {
       document.getElementById("obs-path").value = vaultPath;
       document.getElementById("obs-name").value = name;
@@ -951,70 +1171,53 @@ UI_HTML = """<!DOCTYPE html>
       const data = await res.json();
       const discovered = data.discoveredVaults || [];
       const connected = data.connectedVaults || [];
-
       document.getElementById("obs-discovered").innerHTML = discovered.length
         ? discovered.map(v => `
             <div class="gap-row">
               <div>
-                <strong>${escapeHtml(v.name)}</strong> ${v.isOpen ? '<span class="pill canonical">aberto no Obsidian</span>' : ''}
-                <div class="mono" style="font-size:0.75rem;color:var(--alex-text-muted);word-break:break-all;">${escapeHtml(v.path)}</div>
+                <strong>${escapeHtml(v.name)}</strong> ${v.isOpen ? '<span class="pill canonical">aberto</span>' : ''}
+                <div class="mono" style="font-size:11px;color:var(--shell-muted);word-break:break-all;">${escapeHtml(v.path)}</div>
               </div>
-              <button class="primary" onclick='pickDiscoveredVault(${JSON.stringify(v.name)}, ${JSON.stringify(v.path)})'>Selecionar</button>
+              <button class="btn-primary" onclick='pickDiscoveredVault(${JSON.stringify(v.name)}, ${JSON.stringify(v.path)})'>Selecionar</button>
             </div>
           `).join("")
-        : `<div class="empty-state alexandria-blueprint-grid" style="padding:20px;">
-            <p style="margin:0;">Nenhum vault detectado automaticamente em <code>obsidian.json</code>. Informe o caminho da pasta ao lado para conectar manualmente.</p>
-          </div>`;
+        : `<p style="color:var(--shell-muted);font-size:12.5px;">Nenhum vault encontrado em <code>obsidian.json</code>. Informe o caminho ao lado.</p>`;
 
       document.getElementById("obs-connected").innerHTML = connected.length
         ? connected.map(kb => `
-            <div class="doc-card" style="padding:12px 14px;">
-              <div class="row" style="justify-content:space-between;">
-                <div>
-                  <span class="eyebrow mono">kb://${escapeHtml(kb.slug)}</span>
-                  <strong style="display:block;font-size:0.96rem;">${escapeHtml(kb.name)}</strong>
-                  <div class="mono" style="font-size:0.74rem;color:var(--alex-text-muted);word-break:break-all;">${escapeHtml(kb.path)}</div>
-                  <div class="meta" style="margin-top:6px;margin-bottom:0;">
-                    <span class="pill canonical">${kb.indexedCount || 0} notas indexadas</span>
-                    <span class="pill">${kb.readOnly ? "Somente Leitura" : "Leitura + Escrita (" + escapeHtml(kb.inboxFolder || "raiz") + ")"}</span>
-                  </div>
+            <div class="gap-row" style="align-items:flex-start;">
+              <div>
+                <span class="eyebrow mono">kb://${escapeHtml(kb.slug)}</span>
+                <strong style="display:block;">${escapeHtml(kb.name)}</strong>
+                <div class="mono" style="font-size:11px;color:var(--shell-muted);word-break:break-all;">${escapeHtml(kb.path)}</div>
+                <div class="meta" style="margin-top:6px;">
+                  <span class="pill canonical">${kb.indexedCount || 0} notas</span>
+                  <span class="pill">${kb.readOnly ? "Somente Leitura" : "Leitura + Escrita"}</span>
                 </div>
-                <div class="row">
-                  <button class="secondary" onclick="syncObsidianKb('${kb.slug}')">Sincronizar</button>
-                  <button class="secondary" onclick="viewObsidianKb('${kb.slug}')">Ver Notas</button>
-                  <button class="secondary" onclick="disconnectObsidianKb('${kb.slug}')">Desconectar</button>
-                </div>
+              </div>
+              <div class="row">
+                <button class="btn-ghost" onclick="syncObsidianKb('${kb.slug}')">Sync</button>
+                <button class="btn-ghost" onclick="selectKb('${kb.slug}')">Abrir</button>
+                <button class="btn-ghost" onclick="disconnectObsidianKb('${kb.slug}')">Desconectar</button>
               </div>
             </div>
           `).join("")
-        : `<p style="color:var(--alex-text-muted);font-size:0.86rem;">Nenhum Vault do Obsidian conectado ainda.</p>`;
+        : `<p style="color:var(--shell-muted);font-size:12.5px;">Nenhum Vault do Obsidian conectado ainda.</p>`;
     }
 
     async function inspectObsidianVault() {
       const out = document.getElementById("obs-inspect-result");
       const vaultPath = document.getElementById("obs-path").value.trim();
       const ignoreFolders = document.getElementById("obs-ignore").value.split(",").map(s => s.trim()).filter(Boolean);
-      const res = await fetch("/api/obsidian/inspect", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({ path: vaultPath, ignoreFolders })
-      });
+      const res = await fetch("/api/obsidian/inspect", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ path: vaultPath, ignoreFolders }) });
       const data = await res.json();
       if (!res.ok || !data.valid) {
         out.innerHTML = `<div class="alert err">${escapeHtml(data.error || "Pasta inválida")}</div>`;
         return;
       }
-      if (!document.getElementById("obs-name").value.trim()) {
-        document.getElementById("obs-name").value = data.name;
-      }
-      if (!document.getElementById("obs-slug").value.trim()) {
-        document.getElementById("obs-slug").value = "obsidian-" + slugifyClient(data.name);
-      }
-      out.innerHTML = `<div class="alert ok">
-        <strong>✓ Pasta válida:</strong> ${data.markdownCount} notas <code>.md</code> encontradas
-        ${data.hasObsidianDir ? "· pasta <code>.obsidian/</code> detectada" : "· pasta Markdown comum"}
-        ${(data.topFolders && data.topFolders.length) ? `<div style="margin-top:4px;font-size:0.8rem;">Subpastas: <code>${escapeHtml(data.topFolders.join(", "))}</code></div>` : ""}
-      </div>`;
+      if (!document.getElementById("obs-name").value.trim()) document.getElementById("obs-name").value = data.name;
+      if (!document.getElementById("obs-slug").value.trim()) document.getElementById("obs-slug").value = "obsidian-" + slugifyClient(data.name);
+      out.innerHTML = `<div class="alert ok">✓ Pasta válida: <strong>${data.markdownCount}</strong> notas <code>.md</code> ${data.hasObsidianDir ? "· <code>.obsidian/</code> detectado" : ""}</div>`;
     }
 
     async function saveObsidianVault() {
@@ -1025,63 +1228,34 @@ UI_HTML = """<!DOCTYPE html>
       const readOnly = document.getElementById("obs-mode").value !== "readwrite";
       const inboxFolder = readOnly ? "" : document.getElementById("obs-inbox").value.trim();
       const ignoreFolders = document.getElementById("obs-ignore").value.split(",").map(s => s.trim()).filter(Boolean);
-
       if (!vaultPath || !name || !slug) {
-        fb.innerHTML = `<div class="alert err">Preencha o caminho da pasta, o nome e o slug do Vault.</div>`;
+        fb.innerHTML = `<div class="alert err">Preencha caminho, nome e slug do Vault.</div>`;
         return;
       }
-      const res = await fetch("/api/kbs", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({ slug, name, path: vaultPath, kind: "obsidian", readOnly, inboxFolder, ignoreFolders })
-      });
+      const res = await fetch("/api/kbs", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ slug, name, path: vaultPath, kind: "obsidian", readOnly, inboxFolder, ignoreFolders }) });
       const data = await res.json();
-      if (!res.ok) {
-        fb.innerHTML = `<div class="alert err">${escapeHtml(data.error || "Erro ao conectar Vault")}</div>`;
-        return;
-      }
-      fb.innerHTML = `<div class="alert ok"><strong>Obsidian sincronizado!</strong> ${data.sync.indexed} notas indexadas em <code>kb://${escapeHtml(slug)}</code>.${(data.sync.skippedForSecrets && data.sync.skippedForSecrets.length) ? ` (${data.sync.skippedForSecrets.length} arquivo(s) ignorados pelo Secret Scanner)` : ""}</div>`;
+      if (!res.ok) { fb.innerHTML = `<div class="alert err">${escapeHtml(data.error || "Erro")}</div>`; return; }
+      fb.innerHTML = `<div class="alert ok">✓ Obsidian sincronizado: <strong>${data.sync.indexed}</strong> notas em <code>kb://${escapeHtml(slug)}</code>.</div>`;
       await loadKbs();
       await loadObsidian();
-      runSearch();
     }
 
     async function syncObsidianKb(slug) {
-      await fetch("/api/sync", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({ kb: slug })
-      });
+      await fetch("/api/sync", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ kb: slug }) });
       loadObsidian();
-      runSearch();
     }
-
-    function viewObsidianKb(slug) {
-      selectedKb = slug;
-      showTab("explore", document.querySelectorAll(".tab-btn")[0]);
-      loadKbs();
-      runSearch();
-    }
-
     async function disconnectObsidianKb(slug) {
-      if (!confirm("Desconectar este Vault da Alexandria? Seus arquivos no Obsidian NÃO serão apagados.")) return;
-      await fetch("/api/obsidian/disconnect", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({ slug })
-      });
+      if (!confirm("Desconectar este Vault? Nenhum arquivo do Obsidian será apagado.")) return;
+      await fetch("/api/obsidian/disconnect", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ slug }) });
       if (selectedKb === slug) selectedKb = "";
       await loadKbs();
       await loadObsidian();
-      runSearch();
     }
 
     let editingDocId = null;
     function openEditModalById(id) {
       const doc = (window.__docsById || {})[id];
-      if (doc) openEditModal(doc);
-    }
-    function openEditModal(doc) {
+      if (!doc) return;
       editingDocId = doc.id;
       document.getElementById("edit-doc-id").textContent = doc.id;
       document.getElementById("edit-title").value = doc.title;
@@ -1094,9 +1268,6 @@ UI_HTML = """<!DOCTYPE html>
       editingDocId = null;
       document.getElementById("edit-modal").classList.add("hidden");
     }
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeEditModal();
-    });
     async function saveEdit() {
       if (!editingDocId) return;
       const fb = document.getElementById("edit-feedback");
@@ -1111,127 +1282,77 @@ UI_HTML = """<!DOCTYPE html>
         })
       });
       const data = await res.json();
-      if (!res.ok) {
-        fb.innerHTML = `<div class="alert err">${escapeHtml(data.error || "Erro ao atualizar")}</div>`;
-        return;
-      }
+      if (!res.ok) { fb.innerHTML = `<div class="alert err">${escapeHtml(data.error)}</div>`; return; }
       closeEditModal();
       runSearch();
     }
 
     async function loadTokens() {
       const res = await fetch("/api/tokens");
-      const data = await res.json();
-      const tokens = data.tokens || [];
+      const tokens = (await res.json()).tokens || [];
       document.getElementById("tok-list").innerHTML = tokens.length
         ? tokens.map(t => `
             <div class="gap-row">
               <div>
                 <strong>${escapeHtml(t.name)}</strong> <code class="pill">${escapeHtml(t.prefix)}</code>
-                <div style="font-size:0.76rem;color:var(--alex-text-muted);">KBs: <code>${escapeHtml(t.allowedKbs.join(", "))}</code> · Permissões: <code>${escapeHtml(t.permissions.join(", "))}</code></div>
+                <div style="font-size:11.5px;color:var(--shell-muted);">KBs: <code>${escapeHtml(t.allowedKbs.join(", "))}</code> · ${escapeHtml(t.permissions.join(", "))}</div>
               </div>
-              <button class="secondary" onclick="revokeToken('${t.id}')">Revogar</button>
+              <button class="btn-ghost" onclick="revokeToken('${t.id}')">Revogar</button>
             </div>
           `).join("")
-        : `<p style="color:var(--alex-text-muted);font-size:0.84rem;">Nenhum token criado ainda (acesso local direto ativo).</p>`;
+        : `<p style="color:var(--shell-muted);font-size:12.5px;">Nenhum token criado ainda.</p>`;
     }
-
     async function createToken() {
       const name = document.getElementById("tok-name").value.trim();
       const allowedKbs = document.getElementById("tok-kbs").value.split(",").map(s => s.trim()).filter(Boolean);
       const permissions = document.getElementById("tok-perms").value.split(",");
-      const res = await fetch("/api/tokens", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({ name, allowedKbs, permissions })
-      });
+      const res = await fetch("/api/tokens", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ name, allowedKbs, permissions }) });
       const data = await res.json();
-      if (!res.ok) {
-        document.getElementById("tok-created").innerHTML = `<div class="alert err">${escapeHtml(data.error)}</div>`;
-        return;
-      }
-      document.getElementById("tok-created").innerHTML = `<div class="alert ok">Token criado (copie agora): <code style="user-select:all;">${escapeHtml(data.token)}</code></div>`;
+      if (!res.ok) { document.getElementById("tok-created").innerHTML = `<div class="alert err">${escapeHtml(data.error)}</div>`; return; }
+      document.getElementById("tok-created").innerHTML = `<div class="alert ok">Token gerado: <code style="user-select:all;">${escapeHtml(data.token)}</code></div>`;
       document.getElementById("mcp-bearer").value = data.token;
       document.getElementById("tok-name").value = "";
       loadTokens();
     }
-
     async function revokeToken(id) {
-      await fetch("/api/tokens/revoke", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({ id })
-      });
+      await fetch("/api/tokens/revoke", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ id }) });
       loadTokens();
     }
 
     async function callMcpPreset(method, params) {
       const out = document.getElementById("mcp-output");
-      out.textContent = "Executando chamada MCP...";
+      out.textContent = "Executando...";
       const headers = {"Content-Type": "application/json"};
       const bearer = document.getElementById("mcp-bearer").value.trim();
       if (bearer) headers["Authorization"] = "Bearer " + bearer;
-      const res = await fetch("/mcp", {
-        method: "POST",
-        headers,
-        body: JSON.stringify({ jsonrpc: "2.0", id: Date.now(), method, params })
-      });
-      const data = await res.json();
-      out.textContent = JSON.stringify(data, null, 2);
+      const res = await fetch("/mcp", { method: "POST", headers, body: JSON.stringify({ jsonrpc: "2.0", id: Date.now(), method, params }) });
+      out.textContent = JSON.stringify(await res.json(), null, 2);
     }
 
     async function loadDoctor() {
       const [docRes, anaRes] = await Promise.all([fetch("/api/doctor"), fetch("/api/analytics")]);
       const d = await docRes.json();
       const a = await anaRes.json();
-      const gapsHtml = (d.recentZeroResultQueries || []).length
-        ? d.recentZeroResultQueries.map(q => `
-            <div class="gap-row">
-              <div>
-                <strong class="mono">${escapeHtml(q.query)}</strong>
-                <div style="font-size:0.76rem;color:var(--alex-text-muted);">${escapeHtml(q.createdAt)}</div>
-              </div>
-              <button class="secondary" onclick="prefillFaqFromGap('${escapeHtml(q.query).replace(/'/g, "\\'")}')">Criar FAQ a partir desta dúvida</button>
-            </div>
-          `).join("")
-        : `<p style="color:var(--alex-text-muted);font-size:0.88rem;">Nenhuma lacuna registrada até o momento.</p>`;
-
-      const reviewHtml = (d.needsReview || []).length
-        ? d.needsReview.map(item => `
-            <div class="gap-row">
-              <div>
-                <strong class="mono">${escapeHtml(item.title)}</strong>
-                <div style="font-size:0.76rem;color:var(--alex-text-muted);">kb://${escapeHtml(item.kb)} • 👍 ${item.helpful} · ⚠ ${item.outdated} · ✕ ${item.failed}</div>
-              </div>
-              <button class="secondary" onclick="setStatus('${item.id}', 'deprecated').then(loadDoctor)">Depreciar</button>
-            </div>
-          `).join("")
-        : `<p style="color:var(--alex-text-muted);font-size:0.88rem;">Nenhum item sinalizado como desatualizado ou com falha.</p>`;
-
       const topHitsHtml = (a.topHits || []).length
-        ? a.topHits.map(h => `
-            <div class="gap-row">
-              <div><strong>${escapeHtml(h.title)}</strong> <span class="pill kind-${h.type}">[${h.type}]</span> <span class="pill mono">kb://${escapeHtml(h.kb)}</span></div>
-              <strong class="mono" style="color:var(--alex-accent);">${h.hits} hits</strong>
-            </div>
-          `).join("")
-        : `<p style="color:var(--alex-text-muted);font-size:0.88rem;">Ainda sem acessos via MCP registrados.</p>`;
+        ? a.topHits.map(h => `<div class="gap-row"><div><strong>${escapeHtml(h.title)}</strong> <span class="pill kind-${h.type}">[${h.type}]</span></div><strong class="mono" style="color:var(--shell-accent);">${h.hits} hits</strong></div>`).join("")
+        : `<p style="color:var(--shell-muted);font-size:12.5px;">Ainda sem acessos MCP registrados.</p>`;
+      const reviewHtml = (d.needsReview || []).length
+        ? d.needsReview.map(item => `<div class="gap-row"><div><strong>${escapeHtml(item.title)}</strong><div style="font-size:11.5px;color:var(--shell-muted);">✓ ${item.helpful} · ▲ ${item.outdated} · ✕ ${item.failed}</div></div><button class="btn-ghost" onclick="setStatus('${item.id}', 'deprecated').then(loadDoctor)">Depreciar</button></div>`).join("")
+        : `<p style="color:var(--shell-muted);font-size:12.5px;">Nenhum item sinalizado para revisão.</p>`;
+      const gapsHtml = (d.recentZeroResultQueries || []).length
+        ? d.recentZeroResultQueries.map(q => `<div class="gap-row"><div><strong class="mono">${escapeHtml(q.query)}</strong><div style="font-size:11px;color:var(--shell-muted);">${escapeHtml(q.createdAt)}</div></div><button class="btn-ghost" onclick="prefillFaqFromGap('${escapeHtml(q.query).replace(/'/g, "\\'")}')">Criar FAQ</button></div>`).join("")
+        : `<p style="color:var(--shell-muted);font-size:12.5px;">Nenhuma lacuna registrada.</p>`;
 
       document.getElementById("doctor-content").innerHTML = `
         <div class="stat-grid">
-          <div class="stat"><strong style="color:${d.healthy ? 'var(--alex-status-canonical)' : 'var(--alex-status-blocked)'};">${d.healthy ? "✓ Saudável" : "✕ Atenção"}</strong><span>Status do Workspace</span></div>
-          <div class="stat"><strong>${d.totalDocuments}</strong><span>Documentos em ${d.totalKnowledgeBases} KBs</span></div>
-          <div class="stat"><strong style="color:var(--alex-accent);">${a.queries.resolutionRatePct}%</strong><span>Taxa de Resolução (${a.queries.total} buscas)</span></div>
+          <div class="stat"><strong style="color:${d.healthy ? 'var(--alex-status-canonical)' : 'var(--alex-status-blocked)'};">${d.healthy ? "✓ Saudável" : "✕ Atenção"}</strong><span>Workspace</span></div>
+          <div class="stat"><strong>${d.totalDocuments}</strong><span>Documentos (${d.totalKnowledgeBases} KBs)</span></div>
+          <div class="stat"><strong style="color:var(--shell-accent);">${a.queries.resolutionRatePct}%</strong><span>Resolução (${a.queries.total} buscas)</span></div>
           <div class="stat"><strong style="color:var(--alex-status-draft);">${d.draftDocuments}</strong><span>Drafts na Inbox</span></div>
         </div>
-        <h3 style="margin-bottom:10px;letter-spacing:var(--alex-tracking-heading);">Top Hits (Conhecimento Mais Consultado)</h3>
-        ${topHitsHtml}
-        <h3 style="margin:18px 0 10px;letter-spacing:var(--alex-tracking-heading);">Itens Sinalizados para Revisão (Feedback Anti-Entropia)</h3>
-        ${reviewHtml}
-        <h3 style="margin:18px 0 10px;letter-spacing:var(--alex-tracking-heading);">Buscas Sem Resultado (Lacunas &amp; Dúvidas)</h3>
-        ${gapsHtml}
-        <h3 style="margin:18px 0 10px;letter-spacing:var(--alex-tracking-heading);">Wikilinks Quebrados</h3>
-        <pre class="code">${escapeHtml(JSON.stringify(d.brokenWikilinks, null, 2))}</pre>
+        <div class="panel"><h3 style="margin-bottom:10px;">Top Hits</h3>${topHitsHtml}</div>
+        <div class="panel"><h3 style="margin-bottom:10px;">Itens Sinalizados (Anti-Entropia)</h3>${reviewHtml}</div>
+        <div class="panel"><h3 style="margin-bottom:10px;">Lacunas (Buscas Sem Resultado)</h3>${gapsHtml}</div>
       `;
     }
 

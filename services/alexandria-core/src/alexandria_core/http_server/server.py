@@ -112,6 +112,7 @@ def create_server(
         "/brand/logo-light.svg": (brand_dir / "logos" / "alexandria-horizontal-light.svg", "image/svg+xml"),
         "/brand/logo-dark.svg": (brand_dir / "logos" / "alexandria-horizontal-dark.svg", "image/svg+xml"),
         "/brand/mark-dark.svg": (brand_dir / "logos" / "alexandria-mark-dark.svg", "image/svg+xml"),
+        "/brand/mark-light.svg": (brand_dir / "logos" / "alexandria-mark-light.svg", "image/svg+xml"),
     }
 
     class Handler(BaseHTTPRequestHandler):
