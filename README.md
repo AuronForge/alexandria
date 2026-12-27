@@ -9,6 +9,14 @@
 
 **Alexandria** é uma plataforma **MCP-First**, **Local-First** e **Obsidian-Native** de Playbooks, Knowledge Bases (Bases de Contexto para IAs), Memória de Aprendizados e Dúvidas de Usuários (FAQ/Q&A).
 
+## Documentação Completa
+
+- [Índice da Documentação](./docs/README.md)
+- [Discovery, MVP e Mapa de Priorização](./docs/discovery.md)
+- [Arquitetura da Solução](./docs/solution-architecture.md)
+- [Guia de Uso Completo (Web, Obsidian, CLI, SDK, MCP)](./docs/usage-guide.md)
+- [ADRs — Registros de Decisão Arquitetural](./docs/adrs/)
+
 ## Topologia Modular (Multi-Repo Ready)
 
 Cada diretório abaixo é um módulo independente com seu próprio manifest, testes e contrato de interface, pronto para extração em repositório separado caso necessário:
