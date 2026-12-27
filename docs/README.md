@@ -8,6 +8,7 @@
 | Documento | Descrição |
 | :--- | :--- |
 | [Discovery, MVP & Mapa de Priorização](./discovery.md) | Visão do produto, capacidades, requisitos (RF/RNF), recorte do MVP, 5 Épicos, 18 Histórias de Usuário e ondas de entrega. |
+| [Roadmap de Produto & Evolução Técnica](./roadmap.md) | Horizontes de evolução da `v1.0` até `v3.0` (Go-Live/DX, Embeddings/Busca Híbrida, Integração Ultron/Minerva, PostgreSQL+pgvector e KPIs). |
 | [Arquitetura da Solução](./solution-architecture.md) | Topologia poliglota *Multi-Repo Ready*, componentes do Core Python, camada MCP, Obsidian-Native, segurança, telemetria e roadmap técnico. |
 | [Guia de Uso Completo](./usage-guide.md) | Como operar a Web UI, conectar Vaults do Obsidian, usar a CLI, o SDK TypeScript, o servidor MCP (`stdio` e `Streamable HTTP`), Tokens por KB, `.alexandriaignore` e `export`/`import`. |
 | [Contratos JSON Schema](../contracts/README.md) | Schemas canônicos compartilhados entre Python e TypeScript. |
