@@ -33,7 +33,7 @@ function parseFlags(args: string[]): { positional: string[]; flags: Record<strin
 }
 
 function printUsage(): void {
-  console.log(renderAlexandriaBanner({ version: "0.1.0", transport: "stdio" }));
+  console.log(renderAlexandriaBanner({ version: "1.0.0", transport: "stdio" }));
   console.log(`Uso:
   node packages/alexandria-cli/src/cli.ts <comando> [opções]
 
@@ -77,7 +77,7 @@ function main(): void {
   switch (command) {
     case "init": {
       const res = client.initWorkspace();
-      console.log(renderAlexandriaBanner({ version: "0.1.0", transport: "stdio", workspace: workspaceDir }));
+      console.log(renderAlexandriaBanner({ version: "1.0.0", transport: "stdio", workspace: workspaceDir }));
       console.log(JSON.stringify(res, null, 2));
       break;
     }
@@ -205,7 +205,7 @@ function main(): void {
         brokenWikilinks: unknown[];
         recentZeroResultQueries: unknown[];
       };
-      console.log(renderAlexandriaBanner({ version: "0.1.0", transport: "stdio", workspace: workspaceDir, docsIndexed: res.totalDocuments }));
+      console.log(renderAlexandriaBanner({ version: "1.0.0", transport: "stdio", workspace: workspaceDir, docsIndexed: res.totalDocuments }));
       console.log(formatDoctorStatus("Workspace", res.healthy ? "ok" : "blocked", `${res.totalKnowledgeBases} KBs, ${res.totalDocuments} docs`));
       console.log(formatDoctorStatus("Inbox de Curadoria", res.draftDocuments > 0 ? "warn" : "ok", `${res.draftDocuments} drafts pendentes`));
       console.log(formatDoctorStatus("Wikilinks Quebrados", res.brokenWikilinks.length > 0 ? "warn" : "ok", `${res.brokenWikilinks.length} detectados`));

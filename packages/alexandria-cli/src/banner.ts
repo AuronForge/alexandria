@@ -39,7 +39,7 @@ export interface AlexandriaBannerOptions {
 
 export function renderAlexandriaBanner(opts: AlexandriaBannerOptions = {}): string {
   const {
-    version = "0.1.0",
+    version = "1.0.0",
     transport = "stdio",
     workspace,
     mountedKbs = ["global-playbooks", "obsidian-vault", "user-faqs"],

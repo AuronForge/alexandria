@@ -1,6 +1,6 @@
 # Alexandria — Arquitetura da Solução
 
-> **Versão:** 0.1.0 (MVP Ondas 1–3 Concluídas)  
+> **Versão:** 1.0.0 (MVP Ondas 1–3 Concluídas)  
 > **Direção Arquitetural:** Local-First · MCP-First · Obsidian-Native · Poliglota Multi-Repo Ready
 
 ---
