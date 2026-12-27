@@ -320,6 +320,40 @@ class TestAlexandriaCoreAndMCP(unittest.TestCase):
         self.assertIsNone(self.store.get_kb("obsidian-meu"))
         self.assertTrue((vault / "NotaPrincipal.md").exists())
 
+    def test_mcp_stdio_subprocess_end_to_end(self) -> None:
+        import subprocess
+        import sys
+
+        core_root = Path(__file__).resolve().parents[1]
+        run_mcp = core_root / "run_mcp.py"
+        ws = Path(self.tmp.name) / "stdio-ws"
+
+        requests = [
+            {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
+            {"jsonrpc": "2.0", "method": "notifications/initialized", "params": {}},
+            {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}},
+            {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "list_knowledge_bases", "arguments": {}}},
+        ]
+        stdin_payload = "\n".join(json.dumps(r) for r in requests) + "\n"
+        proc = subprocess.run(
+            [sys.executable, str(run_mcp), "--workspace", str(ws)],
+            input=stdin_payload,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=10,
+            check=True,
+        )
+        lines = [json.loads(line) for line in proc.stdout.strip().splitlines() if line.strip()]
+        self.assertEqual(len(lines), 3)
+        self.assertEqual(lines[0]["result"]["serverInfo"]["name"], "alexandria")
+        tool_names = [t["name"] for t in lines[1]["result"]["tools"]]
+        self.assertIn("search_knowledge", tool_names)
+        self.assertIn("report_outcome", tool_names)
+        self.assertIn("promote_to_playbook", tool_names)
+        kbs_data = json.loads(lines[2]["result"]["content"][0]["text"])
+        self.assertGreaterEqual(len(kbs_data["knowledgeBases"]), 4)
+
 
 if __name__ == "__main__":
     unittest.main()
