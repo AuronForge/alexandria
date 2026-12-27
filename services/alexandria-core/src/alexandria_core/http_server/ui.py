@@ -284,7 +284,17 @@ UI_HTML = """<!DOCTYPE html>
     .alert { padding: 11px 14px; border-radius: var(--alex-radius-sm); margin-top: 12px; font-size: 0.88rem; }
     .alert.ok { background: var(--alex-status-canonical-soft); border: 1px solid var(--alex-status-canonical); color: var(--alex-status-canonical); }
     .alert.err { background: var(--alex-status-blocked-soft); border: 1px solid var(--alex-status-blocked); color: var(--alex-status-blocked); }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 20, 25, 0.68);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
 
     pre.code {
       background: var(--alex-neutral-950);
@@ -582,7 +592,7 @@ UI_HTML = """<!DOCTYPE html>
     </section>
 
     <!-- MODAL DE EDIÇÃO -->
-    <div id="edit-modal" class="hidden" style="position:fixed;inset:0;background:rgba(16,20,25,0.68);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;">
+    <div id="edit-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeEditModal()">
       <div class="panel" style="width:100%;max-width:740px;margin:0;box-shadow:var(--alex-shadow-md);">
         <div class="row" style="justify-content:space-between;margin-bottom:12px;">
           <div>
@@ -706,6 +716,8 @@ UI_HTML = """<!DOCTYPE html>
           </div>`;
         return;
       }
+      window.__docsById = {};
+      data.results.forEach(doc => { window.__docsById[doc.id] = doc; });
       container.innerHTML = data.results.map(doc => `
         <div class="doc-card">
           <div class="doc-header">
@@ -720,7 +732,7 @@ UI_HTML = """<!DOCTYPE html>
               </div>
             </div>
             <div class="row">
-              <button class="secondary" onclick='openEditModal(${JSON.stringify({id: doc.id, title: doc.title, tags: doc.tags || [], body: doc.body || ""})})'>Editar</button>
+              <button class="secondary" onclick="openEditModalById('${escapeHtml(doc.id).replace(/'/g, "\\'")}')">Editar</button>
               <button class="secondary" onclick="setStatus('${doc.id}', 'validated')">Validar</button>
               <button class="secondary" onclick="setStatus('${doc.id}', 'canonical')">Tornar Canônico</button>
               ${doc.type !== 'playbook' ? `<button class="secondary" onclick="promoteToPlaybook('${doc.id}', '${escapeHtml(doc.title).replace(/'/g, "\\'")}')">→ Playbook</button>` : ""}
@@ -1065,6 +1077,10 @@ UI_HTML = """<!DOCTYPE html>
     }
 
     let editingDocId = null;
+    function openEditModalById(id) {
+      const doc = (window.__docsById || {})[id];
+      if (doc) openEditModal(doc);
+    }
     function openEditModal(doc) {
       editingDocId = doc.id;
       document.getElementById("edit-doc-id").textContent = doc.id;
@@ -1078,6 +1094,9 @@ UI_HTML = """<!DOCTYPE html>
       editingDocId = null;
       document.getElementById("edit-modal").classList.add("hidden");
     }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeEditModal();
+    });
     async function saveEdit() {
       if (!editingDocId) return;
       const fb = document.getElementById("edit-feedback");
