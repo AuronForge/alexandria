@@ -127,6 +127,8 @@ class KnowledgeDocument:
     wikilinks: list[str] = field(default_factory=list)
     file_path: str = ""
     updated_at: str = field(default_factory=utc_now_iso)
+    deprecated_reason: str | None = None
+    superseded_by: str | None = None
 
     def to_dict(self, summary_only: bool = False) -> dict[str, Any]:
         snippet = self.body.strip().replace("\n", " ")[:280]
@@ -147,6 +149,10 @@ class KnowledgeDocument:
             "filePath": self.file_path,
             "updatedAt": self.updated_at,
         }
+        if self.deprecated_reason:
+            data["deprecatedReason"] = self.deprecated_reason
+        if self.superseded_by:
+            data["supersededBy"] = self.superseded_by
         if summary_only:
             data["summary"] = snippet
         else:

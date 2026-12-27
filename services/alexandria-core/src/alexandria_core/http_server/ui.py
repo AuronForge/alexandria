@@ -418,10 +418,11 @@ UI_HTML = """<!DOCTYPE html>
         <div class="row" style="justify-content:space-between;margin-bottom:14px;">
           <div>
             <span class="eyebrow">Ciclo Anti-Entropia • Revisão Humana</span>
-            <h2 style="margin:4px 0 0;letter-spacing:var(--alex-tracking-heading);">Inbox de Curadoria (Drafts)</h2>
+            <h2 style="margin:4px 0 0;letter-spacing:var(--alex-tracking-heading);">Inbox de Curadoria (Propostas &amp; Drafts)</h2>
           </div>
           <button class="secondary" onclick="loadInbox()">Atualizar Inbox</button>
         </div>
+        <div id="proposals-list" style="margin-bottom:18px;"></div>
         <div id="inbox-list"></div>
       </div>
     </section>
@@ -784,46 +785,96 @@ UI_HTML = """<!DOCTYPE html>
     }
 
     async function loadInbox() {
-      const res = await fetch("/api/drafts");
-      const data = await res.json();
-      const drafts = data.drafts || [];
-      document.getElementById("draft-badge").textContent = drafts.length;
+      const [draftRes, propRes] = await Promise.all([fetch("/api/drafts"), fetch("/api/proposals")]);
+      const drafts = (await draftRes.json()).drafts || [];
+      const proposals = (await propRes.json()).proposals || [];
+      document.getElementById("draft-badge").textContent = drafts.length + proposals.length;
+
+      const propContainer = document.getElementById("proposals-list");
+      propContainer.innerHTML = proposals.length
+        ? `<h3 style="margin:0 0 10px;letter-spacing:var(--alex-tracking-heading);">Propostas de Atualização de Playbooks (${proposals.length})</h3>` +
+          proposals.map(p => `
+            <div class="doc-card" style="border-color:var(--alex-accent);">
+              <div class="doc-header">
+                <div>
+                  <span class="eyebrow mono">${escapeHtml(p.docId)} • ${escapeHtml(p.id)}</span>
+                  <h3 class="doc-title">${escapeHtml(p.proposedTitle)}</h3>
+                  ${p.reason ? `<p style="margin:0 0 8px;font-size:0.84rem;color:var(--alex-text-secondary);">Motivo: ${escapeHtml(p.reason)}</p>` : ""}
+                </div>
+                <div class="row">
+                  <button class="primary" onclick="resolveProposal('${p.id}', 'approved')">Aprovar &amp; Aplicar</button>
+                  <button class="secondary" onclick="resolveProposal('${p.id}', 'rejected')">Rejeitar</button>
+                </div>
+              </div>
+              <pre class="code" style="margin-top:8px;">${renderDiffHtml(p.diff)}</pre>
+            </div>
+          `).join("")
+        : "";
+
       const container = document.getElementById("inbox-list");
-      if (!drafts.length) {
+      if (!drafts.length && !proposals.length) {
         container.innerHTML = `<div class="empty-state alexandria-blueprint-grid">
           <h3>✓ Inbox zerada</h3>
-          <p>Nenhum rascunho pendente de curadoria. Tudo validado ou canônico.</p>
+          <p>Nenhuma proposta ou rascunho pendente de curadoria. Tudo validado ou canônico.</p>
         </div>`;
         return;
       }
-      container.innerHTML = drafts.map(doc => `
-        <div class="doc-card">
-          <div class="doc-header">
-            <div>
-              <span class="eyebrow mono">kb://${escapeHtml(doc.kb)} • ${escapeHtml(doc.id)}</span>
-              <h3 class="doc-title">${escapeHtml(doc.title)}</h3>
-              <div class="meta">
-                <span class="pill draft">○ draft</span>
-                <span class="pill kind-${doc.type}">[${doc.type}]</span>
+      container.innerHTML = drafts.length
+        ? `<h3 style="margin:0 0 10px;letter-spacing:var(--alex-tracking-heading);">Rascunhos Capturados (${drafts.length})</h3>` +
+          drafts.map(doc => `
+            <div class="doc-card">
+              <div class="doc-header">
+                <div>
+                  <span class="eyebrow mono">kb://${escapeHtml(doc.kb)} • ${escapeHtml(doc.id)}</span>
+                  <h3 class="doc-title">${escapeHtml(doc.title)}</h3>
+                  <div class="meta">
+                    <span class="pill draft">○ draft</span>
+                    <span class="pill kind-${doc.type}">[${doc.type}]</span>
+                  </div>
+                </div>
+                <div class="row">
+                  <button class="primary" onclick="setStatus('${doc.id}', 'validated').then(loadInbox)">Aprovar (Validado)</button>
+                  <button class="secondary" onclick="setStatus('${doc.id}', 'canonical').then(loadInbox)">Tornar Canônico</button>
+                  <button class="secondary" onclick="setStatus('${doc.id}', 'deprecated').then(loadInbox)">Descartar</button>
+                </div>
               </div>
+              <div class="doc-body">${escapeHtml(doc.body || "")}</div>
             </div>
-            <div class="row">
-              <button class="primary" onclick="setStatus('${doc.id}', 'validated').then(loadInbox)">Aprovar (Validado)</button>
-              <button class="secondary" onclick="setStatus('${doc.id}', 'canonical').then(loadInbox)">Tornar Canônico</button>
-              <button class="secondary" onclick="setStatus('${doc.id}', 'deprecated').then(loadInbox)">Descartar</button>
-            </div>
-          </div>
-          <div class="doc-body">${escapeHtml(doc.body || "")}</div>
-        </div>
-      `).join("");
+          `).join("")
+        : "";
     }
 
     async function setStatus(id, status) {
+      let reason = undefined;
+      let supersededBy = undefined;
+      if (status === "deprecated") {
+        reason = prompt("Motivo da depreciação (opcional):", "Substituído por versão mais recente") || undefined;
+        supersededBy = prompt("ID do documento substituto (opcional, ex: playbooks/novo-guia):", "") || undefined;
+      }
       await fetch("/api/documents/status", {
         method: "POST",
         headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({ id, status })
+        body: JSON.stringify({ id, status, reason, supersededBy })
       });
+      runSearch();
+    }
+
+    function renderDiffHtml(diffText) {
+      return escapeHtml(diffText || "(sem alterações de texto)").split("\\n").map(line => {
+        if (line.startsWith("+") && !line.startsWith("+++")) return `<div style="color:#34d399;">${line}</div>`;
+        if (line.startsWith("-") && !line.startsWith("---")) return `<div style="color:#f87171;">${line}</div>`;
+        if (line.startsWith("@@")) return `<div style="color:#71d1f6;">${line}</div>`;
+        return `<div>${line}</div>`;
+      }).join("");
+    }
+
+    async function resolveProposal(id, decision) {
+      await fetch("/api/proposals/resolve", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ id, decision })
+      });
+      await loadInbox();
       runSearch();
     }
 

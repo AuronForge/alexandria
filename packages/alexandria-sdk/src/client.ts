@@ -93,8 +93,25 @@ export class AlexandriaClient {
     return this.execBridge(args);
   }
 
-  setStatus(docId: string, status: DocumentStatus): Record<string, unknown> {
-    return this.execBridge(["set-status", "--id", docId, "--status", status]);
+  setStatus(
+    docId: string,
+    status: DocumentStatus,
+    opts?: { reason?: string; supersededBy?: string }
+  ): Record<string, unknown> {
+    const args = ["set-status", "--id", docId, "--status", status];
+    if (opts?.reason) args.push("--reason", opts.reason);
+    if (opts?.supersededBy) args.push("--superseded-by", opts.supersededBy);
+    return this.execBridge(args);
+  }
+
+  exportBundle(outputZip: string, kbSlug?: string): Record<string, unknown> {
+    const args = ["export", "--output", outputZip];
+    if (kbSlug) args.push("--kb", kbSlug);
+    return this.execBridge(args);
+  }
+
+  importBundle(inputZip: string): Record<string, unknown> {
+    return this.execBridge(["import", "--input", inputZip]);
   }
 
   reportOutcome(docId: string, outcome: "helpful" | "failed" | "outdated", note?: string): Record<string, unknown> {

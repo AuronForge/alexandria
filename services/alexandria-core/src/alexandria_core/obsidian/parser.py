@@ -143,6 +143,10 @@ def serialize_obsidian_markdown(doc: KnowledgeDocument) -> str:
         lines.append("questions:")
         for q in doc.questions:
             lines.append(f"  - {_format_yaml_scalar(q)}")
+    if doc.deprecated_reason:
+        lines.append(f"deprecated_reason: {_format_yaml_scalar(doc.deprecated_reason)}")
+    if doc.superseded_by:
+        lines.append(f"superseded_by: {_format_yaml_scalar(doc.superseded_by)}")
     lines.append(f"updated_at: {_format_yaml_scalar(doc.updated_at)}")
     lines.append("---")
     lines.append("")
