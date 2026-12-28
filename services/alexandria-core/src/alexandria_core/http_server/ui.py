@@ -59,7 +59,7 @@ UI_HTML = """<!DOCTYPE html>
     code, pre, .mono { font-family: var(--alex-font-mono); }
     .hidden { display: none !important; }
 
-    /* APP SHELL (Unified with Ultron & Minerva) */
+    /* APP SHELL */
     .app-shell {
       display: flex;
       flex-direction: column;
@@ -67,14 +67,14 @@ UI_HTML = """<!DOCTYPE html>
       overflow: hidden;
     }
 
-    /* TOPBAR (54px — identical cadence to Ultron & Minerva) */
+    /* TOPBAR (3-column balanced grid) */
     .topbar {
       height: 54px;
       background: var(--shell-topbar);
       border-bottom: 1px solid var(--shell-border);
-      display: flex;
+      display: grid;
+      grid-template-columns: 240px minmax(260px, 1fr) auto;
       align-items: center;
-      justify-content: space-between;
       padding: 0 18px;
       gap: 16px;
       flex-shrink: 0;
@@ -84,8 +84,9 @@ UI_HTML = """<!DOCTYPE html>
     .topbar-left, .topbar-right {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
+    .topbar-right { justify-content: flex-end; }
 
     .brand-lockup {
       display: flex;
@@ -96,7 +97,7 @@ UI_HTML = """<!DOCTYPE html>
       cursor: pointer;
     }
 
-    .brand-mark { width: 30px; height: 30px; display: block; }
+    .brand-mark { width: 30px; height: 30px; display: block; flex-shrink: 0; }
     [data-theme="light"] .mark-dark { display: none; }
     [data-theme="dark"] .mark-light { display: none; }
 
@@ -128,8 +129,9 @@ UI_HTML = """<!DOCTYPE html>
     }
 
     .topbar-center {
-      flex: 1;
-      max-width: 480px;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
     }
 
     .search-box {
@@ -147,13 +149,13 @@ UI_HTML = """<!DOCTYPE html>
     .search-box svg { width: 15px; height: 15px; color: var(--shell-muted); flex-shrink: 0; }
     .search-box input {
       flex: 1;
+      min-width: 0;
       background: transparent;
       border: none;
       color: var(--shell-fg);
       font-family: var(--alex-font-sans);
       font-size: 12.5px;
       outline: none;
-      padding: 0;
     }
     .search-box kbd {
       font-family: var(--alex-font-mono);
@@ -163,6 +165,7 @@ UI_HTML = """<!DOCTYPE html>
       border: 1px solid var(--shell-border);
       padding: 1px 6px;
       border-radius: 4px;
+      flex-shrink: 0;
     }
 
     .status-pill {
@@ -202,7 +205,7 @@ UI_HTML = """<!DOCTYPE html>
     .icon-btn:hover { border-color: var(--shell-primary); color: var(--shell-fg); }
     .icon-btn svg { width: 15px; height: 15px; }
 
-    /* MAIN GRID (Sidebar + Workspace — matches Ultron) */
+    /* MAIN GRID */
     .main-grid {
       display: flex;
       flex: 1;
@@ -211,7 +214,7 @@ UI_HTML = """<!DOCTYPE html>
     }
 
     .sidebar {
-      width: 256px;
+      width: 252px;
       background: var(--shell-sidebar);
       border-right: 1px solid var(--shell-border);
       display: flex;
@@ -311,13 +314,18 @@ UI_HTML = """<!DOCTYPE html>
       color: var(--shell-secondary);
     }
 
-    /* CENTER WORKSPACE */
+    /* WORKSPACE */
     .workspace {
       flex: 1;
+      min-width: 0;
       overflow-y: auto;
-      padding: 20px 24px 56px;
+      padding: 22px 28px 56px;
     }
-    .workspace-inner { max-width: 1040px; margin: 0 auto; }
+    .workspace-inner {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
 
     .page-head {
       display: flex;
@@ -325,6 +333,8 @@ UI_HTML = """<!DOCTYPE html>
       justify-content: space-between;
       gap: 16px;
       margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--shell-border);
       flex-wrap: wrap;
     }
     .page-head h1 {
@@ -347,7 +357,40 @@ UI_HTML = """<!DOCTYPE html>
       color: var(--shell-muted);
     }
 
-    /* FILTER BAR (Minerva-style segmented chips) */
+    /* SYMMETRIC GRIDS (Strict min-width: 0 prevents blowout) */
+    .grid-2col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+    .grid-create {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .grid-2col > *, .grid-create > * { min-width: 0; }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat-grid > * { min-width: 0; }
+
+    @media (max-width: 1024px) {
+      .grid-2col, .grid-create { grid-template-columns: minmax(0, 1fr); }
+      .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .topbar { grid-template-columns: auto 1fr auto; }
+    }
+    @media (max-width: 760px) {
+      .sidebar { width: 200px; }
+      .workspace { padding: 16px; }
+    }
+
+    /* FILTER BAR */
     .filter-bar {
       display: flex;
       align-items: center;
@@ -356,16 +399,12 @@ UI_HTML = """<!DOCTYPE html>
       margin-bottom: 16px;
       flex-wrap: wrap;
     }
-    .chip-group {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+    .chip-group { display: flex; gap: 6px; flex-wrap: wrap; }
     .filter-chip {
       background: var(--shell-surface);
       border: 1px solid var(--shell-border);
       color: var(--shell-secondary);
-      padding: 5px 11px;
+      padding: 5px 12px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 500;
@@ -380,39 +419,121 @@ UI_HTML = """<!DOCTYPE html>
       font-weight: 600;
     }
 
-    /* PANELS & CARDS */
+    /* 5-ELEMENT PICKER (Equal height, symmetric 5-col desktop) */
+    .element-picker {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 1060px) { .element-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 680px) { .element-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .element-card {
+      background: var(--shell-surface);
+      border: 1px solid var(--shell-border);
+      border-radius: 10px;
+      padding: 12px 13px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--shell-fg);
+      font-family: var(--alex-font-sans);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      min-height: 88px;
+      min-width: 0;
+      transition: all 0.14s ease;
+    }
+    .element-card:hover { border-color: var(--shell-border-bright); background: var(--shell-surface-2); }
+    .element-card.active {
+      border-color: var(--shell-primary);
+      background: rgba(0, 166, 226, 0.12);
+      box-shadow: inset 0 0 0 1px rgba(0, 166, 226, 0.25);
+    }
+    .element-card-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 5px;
+    }
+    .element-card strong { font-size: 13px; line-height: 1.25; }
+    .element-card small { display: block; font-size: 11px; color: var(--shell-muted); line-height: 1.38; }
+
+    /* PANELS & 3-ZONE DOC CARDS */
     .panel {
       background: var(--shell-surface);
       border: 1px solid var(--shell-border);
       border-radius: 10px;
       padding: 16px 18px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
+      min-width: 0;
+    }
+    .panel-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin: 4px 0 12px;
+      letter-spacing: -0.015em;
     }
 
     .doc-card {
       background: var(--shell-surface);
       border: 1px solid var(--shell-border);
       border-radius: 10px;
-      padding: 16px 18px;
       margin-bottom: 12px;
+      overflow: hidden;
       transition: border-color 0.15s ease;
     }
     .doc-card:hover { border-color: var(--shell-border-bright); }
-    .doc-header {
+
+    .doc-zone-head {
+      padding: 14px 18px 10px;
+    }
+    .doc-top-meta {
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 4px;
     }
     .doc-title {
       font-size: 15px;
       font-weight: 600;
       letter-spacing: -0.02em;
-      margin: 4px 0 8px;
+      margin: 2px 0 8px;
+      line-height: 1.3;
     }
     .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
+    .doc-zone-body {
+      padding: 0 18px 12px;
+    }
+    .doc-body {
+      white-space: pre-wrap;
+      font-size: 13px;
+      line-height: 1.62;
+      color: var(--shell-secondary);
+      background: var(--shell-bg);
+      border: 1px solid var(--shell-border);
+      padding: 12px 14px;
+      border-radius: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .doc-zone-footer {
+      padding: 10px 18px;
+      border-top: 1px solid var(--shell-border);
+      background: rgba(0, 0, 0, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    [data-theme="light"] .doc-zone-footer { background: var(--shell-bg); }
+
+    /* PILLS */
     .pill {
       font-size: 11px;
       font-weight: 600;
@@ -434,31 +555,6 @@ UI_HTML = """<!DOCTYPE html>
     .pill.kind-reference { background: var(--alex-kind-reference-soft); color: var(--alex-kind-reference); font-family: var(--alex-font-mono); }
     .pill.kind-faq { background: var(--alex-kind-faq-soft); color: var(--alex-kind-faq); font-family: var(--alex-font-mono); }
 
-    .element-picker {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    .element-card {
-      background: var(--shell-bg);
-      border: 1px solid var(--shell-border);
-      border-radius: 10px;
-      padding: 12px;
-      text-align: left;
-      cursor: pointer;
-      color: var(--shell-fg);
-      font-family: var(--alex-font-sans);
-      transition: all 0.14s ease;
-    }
-    .element-card:hover { border-color: var(--shell-border-bright); background: var(--shell-surface-2); }
-    .element-card.active {
-      border-color: var(--shell-primary);
-      background: rgba(0, 166, 226, 0.12);
-    }
-    .element-card strong { display: block; font-size: 13px; margin-bottom: 3px; }
-    .element-card small { display: block; font-size: 11px; color: var(--shell-muted); line-height: 1.35; }
-
     .wikilink-chip {
       font-family: var(--alex-font-mono);
       font-size: 11px;
@@ -470,22 +566,11 @@ UI_HTML = """<!DOCTYPE html>
     }
     .wikilink-chip:hover { text-decoration: underline; }
 
-    .doc-body {
-      white-space: pre-wrap;
-      font-size: 13.5px;
-      line-height: 1.65;
-      color: var(--shell-secondary);
-      background: var(--shell-bg);
-      border: 1px solid var(--shell-border);
-      padding: 12px 14px;
-      border-radius: 8px;
-      margin: 10px 0;
-    }
-
     /* BUTTONS */
     .btn-primary {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
       background: var(--shell-primary);
       color: #082a3a;
@@ -496,6 +581,7 @@ UI_HTML = """<!DOCTYPE html>
       font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
     }
     .btn-primary:hover { background: #71d1f6; }
     .btn-primary svg, .btn-ghost svg { width: 14px; height: 14px; }
@@ -503,6 +589,7 @@ UI_HTML = """<!DOCTYPE html>
     .btn-ghost {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 5px;
       background: var(--shell-surface-2);
       color: var(--shell-secondary);
@@ -510,18 +597,20 @@ UI_HTML = """<!DOCTYPE html>
       padding: 5px 10px;
       border-radius: 7px;
       font-family: var(--alex-font-sans);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 500;
       cursor: pointer;
+      white-space: nowrap;
       transition: all 0.12s ease;
     }
     .btn-ghost:hover { border-color: var(--shell-primary); color: var(--shell-fg); }
 
     /* FORMS */
-    .grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    @media (max-width: 900px) { .grid-2col { grid-template-columns: 1fr; } .sidebar { width: 210px; } }
     .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .form-group { margin-bottom: 12px; }
+    .form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 640px) { .form-grid-2 { grid-template-columns: 1fr; } }
+
+    .form-group { margin-bottom: 12px; min-width: 0; }
     .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--shell-secondary); margin-bottom: 5px; }
     .field {
       width: 100%;
@@ -537,7 +626,7 @@ UI_HTML = """<!DOCTYPE html>
     .field:focus { border-color: var(--shell-primary); }
     textarea.field { min-height: 150px; resize: vertical; font-family: var(--alex-font-mono); font-size: 12.5px; }
 
-    .alert { padding: 10px 12px; border-radius: 8px; margin-top: 10px; font-size: 12.5px; }
+    .alert { padding: 10px 12px; border-radius: 8px; margin-top: 10px; font-size: 12.5px; word-break: break-word; }
     .alert.ok { background: var(--alex-status-canonical-soft); border: 1px solid var(--alex-status-canonical); color: var(--alex-status-canonical); }
     .alert.err { background: var(--alex-status-blocked-soft); border: 1px solid var(--alex-status-blocked); color: var(--alex-status-blocked); }
 
@@ -546,12 +635,15 @@ UI_HTML = """<!DOCTYPE html>
       border: 1px solid var(--shell-border);
       border-radius: 8px;
       padding: 12px 14px;
-      overflow-x: auto;
-      font-size: 12px;
+      max-height: 340px;
+      overflow: auto;
+      font-size: 11.5px;
+      line-height: 1.5;
       color: #a9e4ff;
+      white-space: pre;
+      max-width: 100%;
     }
 
-    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 16px; }
     .stat {
       background: var(--shell-surface);
       border: 1px solid var(--shell-border);
@@ -565,17 +657,19 @@ UI_HTML = """<!DOCTYPE html>
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       padding: 10px 12px;
       border: 1px solid var(--shell-border);
       border-radius: 8px;
       background: var(--shell-bg);
       margin-bottom: 8px;
+      min-width: 0;
     }
+    .gap-row > div { min-width: 0; flex: 1; }
 
     .empty-state {
       text-align: center;
-      padding: 38px 24px;
+      padding: 36px 24px;
       border: 1px dashed var(--shell-border-bright);
       border-radius: 10px;
       background-color: var(--shell-surface);
@@ -594,11 +688,28 @@ UI_HTML = """<!DOCTYPE html>
       justify-content: center;
       padding: 20px;
     }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 60;
+      background: var(--shell-petrol);
+      color: #eaf8ff;
+      border: 1px solid var(--shell-primary);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      transition: opacity 0.2s ease;
+    }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <!-- UNIFIED TOPBAR (Ultron + Minerva AuronForge Shell) -->
+    <!-- TOPBAR -->
     <header class="topbar">
       <div class="topbar-left">
         <div class="brand-lockup" onclick="showView('explore')">
@@ -614,7 +725,7 @@ UI_HTML = """<!DOCTYPE html>
       <div class="topbar-center">
         <div class="search-box">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input id="search-q" placeholder="Buscar playbooks, aprendizados, Obsidian ou FAQs..." autocomplete="off" onkeydown="if(event.key==='Enter'){ showView('explore'); runSearch(); }" />
+          <input id="search-q" placeholder="Buscar playbooks, notas, contextos, Obsidian ou FAQs..." autocomplete="off" onkeydown="if(event.key==='Enter'){ showView('explore'); runSearch(); }" />
           <kbd>Ctrl K</kbd>
         </div>
       </div>
@@ -623,7 +734,7 @@ UI_HTML = """<!DOCTYPE html>
         <button class="status-pill" onclick="showView('mcp')" title="Servidor MCP ativo (stdio + Streamable HTTP)">
           <span class="status-dot"></span>MCP:live
         </button>
-        <button class="btn-primary" onclick="showView('create')">
+        <button class="btn-primary" onclick="openCreateElement('playbook')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
           Novo
         </button>
@@ -637,7 +748,7 @@ UI_HTML = """<!DOCTYPE html>
     </header>
 
     <div class="main-grid">
-      <!-- LEFT SIDEBAR (Matches Ultron) -->
+      <!-- SIDEBAR -->
       <aside class="sidebar">
         <div class="sidebar-scroll">
           <div class="sidebar-section">
@@ -677,7 +788,7 @@ UI_HTML = """<!DOCTYPE html>
 
           <div class="sidebar-section">
             <div class="section-label-row">
-              <span class="section-label">Knowledge Bases</span>
+              <span class="section-label">Bases de Conhecimento</span>
               <button class="link-btn" onclick="openCreateElement('knowledge_base')">+ Nova</button>
             </div>
             <div id="kb-list"></div>
@@ -691,7 +802,7 @@ UI_HTML = """<!DOCTYPE html>
         </footer>
       </aside>
 
-      <!-- MAIN CONTENT PANE -->
+      <!-- WORKSPACE -->
       <main class="workspace">
         <div class="workspace-inner">
           <!-- VIEW: EXPLORE -->
@@ -702,7 +813,7 @@ UI_HTML = """<!DOCTYPE html>
                 <h1 id="explore-heading">Biblioteca de Conhecimento</h1>
                 <p>Conhecimento preservado. Luz para cada decisão.</p>
               </div>
-              <button class="btn-primary" onclick="showView('create')">+ Novo Registro</button>
+              <button class="btn-primary" onclick="openCreateElement('playbook')">+ Novo Elemento</button>
             </div>
 
             <div class="filter-bar">
@@ -714,6 +825,7 @@ UI_HTML = """<!DOCTYPE html>
                 <button class="filter-chip" onclick="setTypeFilter('faq', this)">FAQs</button>
                 <button class="filter-chip" onclick="setTypeFilter('reference', this)">Obsidian / Ref</button>
               </div>
+              <span id="results-count" class="eyebrow mono"></span>
             </div>
 
             <div id="results"></div>
@@ -748,40 +860,40 @@ UI_HTML = """<!DOCTYPE html>
               <div>
                 <div class="panel">
                   <span class="eyebrow">Auto-Descoberta Local</span>
-                  <h3 style="margin:4px 0 10px;">Vaults Detectados no Obsidian</h3>
+                  <div class="panel-title">Vaults Detectados no Obsidian</div>
                   <div id="obs-discovered"></div>
                 </div>
                 <div class="panel">
                   <span class="eyebrow">Ativos na Alexandria</span>
-                  <h3 style="margin:4px 0 10px;">Obsidian Conectados</h3>
+                  <div class="panel-title">Obsidian Conectados</div>
                   <div id="obs-connected"></div>
                 </div>
               </div>
 
               <div class="panel">
                 <span class="eyebrow">Conexão &amp; Permissões</span>
-                <h3 style="margin:4px 0 12px;">Conectar / Configurar Vault</h3>
+                <div class="panel-title">Conectar / Configurar Vault</div>
                 <div class="form-group">
                   <label>Caminho da pasta do Vault</label>
                   <div class="row">
-                    <input id="obs-path" class="field mono" placeholder="C:/Users/seu-usuario/Documents/MeuVault" style="flex:1;" />
+                    <input id="obs-path" class="field mono" placeholder="C:/Users/seu-usuario/Documents/MeuVault" style="flex:1;min-width:0;" />
                     <button class="btn-ghost" onclick="inspectObsidianVault()">Inspecionar</button>
                   </div>
                 </div>
                 <div id="obs-inspect-result" style="margin-bottom:10px;"></div>
-                <div class="row">
-                  <div class="form-group" style="flex:1;"><label>Nome</label><input id="obs-name" class="field" placeholder="Obsidian Pessoal" /></div>
-                  <div class="form-group" style="flex:1;"><label>Slug (kb://...)</label><input id="obs-slug" class="field mono" placeholder="obsidian-pessoal" /></div>
+                <div class="form-grid-2">
+                  <div class="form-group"><label>Nome</label><input id="obs-name" class="field" placeholder="Obsidian Pessoal" /></div>
+                  <div class="form-group"><label>Slug (kb://...)</label><input id="obs-slug" class="field mono" placeholder="obsidian-pessoal" /></div>
                 </div>
-                <div class="row">
-                  <div class="form-group" style="flex:1;">
+                <div class="form-grid-2">
+                  <div class="form-group">
                     <label>Modo de Acesso</label>
                     <select id="obs-mode" class="field" onchange="toggleObsInboxField()">
                       <option value="readonly">Somente Leitura (Seguro)</option>
                       <option value="readwrite">Leitura &amp; Escrita (Subpasta Inbox)</option>
                     </select>
                   </div>
-                  <div id="obs-inbox-wrap" class="form-group hidden" style="flex:1;">
+                  <div id="obs-inbox-wrap" class="form-group hidden">
                     <label>Subpasta Inbox</label>
                     <input id="obs-inbox" class="field mono" value="_alexandria-inbox" />
                   </div>
@@ -796,93 +908,110 @@ UI_HTML = """<!DOCTYPE html>
             </div>
           </section>
 
-          <!-- VIEW: CREATE (5 Creatable Elements) -->
+          <!-- VIEW: CREATE (Symmetric 5-Element Picker + Balanced 2-Column Workspace) -->
           <section id="view-create" class="hidden">
             <div class="page-head">
               <div>
                 <span class="eyebrow">Criação Estruturada · Secret Scanner Ativo</span>
                 <h1>Criar Novo Elemento</h1>
-                <p>Escolha um dos 5 elementos da Alexandria: Playbook, Base de Conhecimento, Nota de Aprendizado, Contexto de Aplicação ou FAQ.</p>
+                <p>Selecione um dos 5 elementos da Alexandria. O arquivo é salvo em Markdown Obsidian-Native e indexado imediatamente.</p>
               </div>
             </div>
 
             <div class="element-picker" id="element-picker">
               <button class="element-card active" data-el="playbook" onclick="selectCreateElement('playbook')">
-                <strong>Playbook</strong>
+                <div class="element-card-head"><span class="kb-dot playbooks"></span><strong>Playbook</strong></div>
                 <small>Procedimentos vivos, checklists e runbooks</small>
               </button>
               <button class="element-card" data-el="knowledge_base" onclick="selectCreateElement('knowledge_base')">
-                <strong>Base de Conhecimento</strong>
-                <small>Novo repositório temático montável em projetos</small>
+                <div class="element-card-head"><span class="kb-dot obsidian"></span><strong>Base de Conhecimento</strong></div>
+                <small>Repositório temático montável em projetos</small>
               </button>
               <button class="element-card" data-el="learning" onclick="selectCreateElement('learning')">
-                <strong>Nota de Aprendizado</strong>
-                <small>ADRs, bugfixes, padrões, antipadrões e gotchas</small>
+                <div class="element-card-head"><span class="kb-dot learnings"></span><strong>Nota de Aprendizado</strong></div>
+                <small>ADRs, bugfixes, padrões e gotchas</small>
               </button>
               <button class="element-card" data-el="app_context" onclick="selectCreateElement('app_context')">
-                <strong>Contexto de Aplicação</strong>
-                <small>Arquitetura, domínio, stack e regras para IAs</small>
+                <div class="element-card-head"><span class="kb-dot context"></span><strong>Contexto de Aplicação</strong></div>
+                <small>Arquitetura, domínio e regras para IAs</small>
               </button>
               <button class="element-card" data-el="faq" onclick="selectCreateElement('faq')">
-                <strong>FAQ</strong>
+                <div class="element-card-head"><span class="kb-dot faq"></span><strong>FAQ</strong></div>
                 <small>Dúvidas do usuário e respostas canônicas</small>
               </button>
             </div>
 
-            <!-- Form A: Base de Conhecimento -->
-            <div id="create-kb-form" class="panel hidden" style="max-width:780px;">
-              <span class="eyebrow">Nova Base de Conhecimento (kb://...)</span>
-              <h3 style="margin:4px 0 12px;">Criar Base de Conhecimento</h3>
-              <div class="row">
-                <div class="form-group" style="flex:1;"><label>Nome da Base</label><input id="new-kb-name" class="field" placeholder="Ex.: Contexto Pagamentos" oninput="autoFillKbSlug()" /></div>
-                <div class="form-group" style="flex:1;"><label>Slug (kb://...)</label><input id="new-kb-slug" class="field mono" placeholder="contexto-pagamentos" /></div>
-              </div>
-              <div class="row">
-                <div class="form-group" style="flex:1;">
-                  <label>Categoria Principal</label>
-                  <select id="new-kb-kind" class="field">
-                    <option value="mixed">Mista (Todos os tipos)</option>
-                    <option value="playbooks">Playbooks</option>
-                    <option value="learnings">Notas de Aprendizado</option>
-                    <option value="context">Contextos de Aplicações</option>
-                    <option value="faq">FAQs</option>
-                  </select>
+            <div class="grid-create">
+              <div>
+                <!-- Form A: Base de Conhecimento -->
+                <div id="create-kb-form" class="panel hidden">
+                  <span class="eyebrow">Nova Base de Conhecimento (kb://...)</span>
+                  <div class="panel-title">Detalhes da Base de Conhecimento</div>
+                  <div class="form-grid-2">
+                    <div class="form-group"><label>Nome da Base</label><input id="new-kb-name" class="field" placeholder="Ex.: Contexto Pagamentos" oninput="autoFillKbSlug(); updateCreatePreview();" /></div>
+                    <div class="form-group"><label>Slug (kb://...)</label><input id="new-kb-slug" class="field mono" placeholder="contexto-pagamentos" oninput="updateCreatePreview()" /></div>
+                  </div>
+                  <div class="form-grid-2">
+                    <div class="form-group">
+                      <label>Categoria Principal</label>
+                      <select id="new-kb-kind" class="field" onchange="updateCreatePreview()">
+                        <option value="mixed">Mista (Todos os tipos)</option>
+                        <option value="playbooks">Playbooks</option>
+                        <option value="learnings">Notas de Aprendizado</option>
+                        <option value="context">Contextos de Aplicações</option>
+                        <option value="faq">FAQs</option>
+                      </select>
+                    </div>
+                    <div class="form-group"><label>Descrição</label><input id="new-kb-desc" class="field" placeholder="Para que serve esta Base?" oninput="updateCreatePreview()" /></div>
+                  </div>
+                  <button class="btn-primary" onclick="createKnowledgeBase()">Criar Base de Conhecimento</button>
+                  <div id="create-kb-feedback"></div>
                 </div>
-                <div class="form-group" style="flex:1;"><label>Descrição</label><input id="new-kb-desc" class="field" placeholder="Para que serve esta Base de Conhecimento?" /></div>
-              </div>
-              <button class="btn-primary" onclick="createKnowledgeBase()">Criar Base de Conhecimento</button>
-              <div id="create-kb-feedback"></div>
-            </div>
 
-            <!-- Form B: Documento (Playbook, Nota de Aprendizado, Contexto de Aplicação, FAQ) -->
-            <div id="create-doc-form" class="panel" style="max-width:780px;">
-              <input type="hidden" id="new-type" value="playbook" />
-              <div class="row">
-                <div class="form-group" style="flex:1;"><label>Base de Conhecimento (Destino)</label><select id="new-kb" class="field"></select></div>
-                <div id="wrap-new-project" class="form-group hidden" style="flex:1;"><label>Aplicação / Projeto (opcional)</label><input id="new-project" class="field mono" placeholder="ex: ultron, minerva, checkout-api" /></div>
-                <div id="wrap-new-subtype" class="form-group hidden" style="flex:1;">
-                  <label>Subtipo de Aprendizado</label>
-                  <select id="new-subtype" class="field">
-                    <option value="pattern">pattern (Padrão)</option>
-                    <option value="decision">decision (ADR / Decisão)</option>
-                    <option value="bugfix">bugfix (Bug Resolvido)</option>
-                    <option value="antipattern">antipattern (Antipadrão)</option>
-                    <option value="gotcha">gotcha (Pegadinha / Alerta)</option>
-                  </select>
+                <!-- Form B: Documento -->
+                <div id="create-doc-form" class="panel">
+                  <input type="hidden" id="new-type" value="playbook" />
+                  <div class="form-grid-2">
+                    <div class="form-group"><label>Base de Conhecimento (Destino)</label><select id="new-kb" class="field" onchange="updateCreatePreview()"></select></div>
+                    <div id="wrap-new-project" class="form-group hidden"><label>Aplicação / Projeto (opcional)</label><input id="new-project" class="field mono" placeholder="ex: ultron, minerva, checkout-api" oninput="updateCreatePreview()" /></div>
+                    <div id="wrap-new-subtype" class="form-group hidden">
+                      <label>Subtipo de Aprendizado</label>
+                      <select id="new-subtype" class="field" onchange="updateCreatePreview()">
+                        <option value="pattern">pattern (Padrão)</option>
+                        <option value="decision">decision (ADR / Decisão)</option>
+                        <option value="bugfix">bugfix (Bug Resolvido)</option>
+                        <option value="antipattern">antipattern (Antipadrão)</option>
+                        <option value="gotcha">gotcha (Pegadinha / Alerta)</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="form-group"><label id="label-new-title">Título do Playbook</label><input id="new-title" class="field" placeholder="Ex.: Playbook de Deploy Zero-Downtime" oninput="updateCreatePreview()" /></div>
+                  <div id="wrap-new-questions" class="form-group hidden">
+                    <label>Variações comuns da pergunta (uma por linha, opcional)</label>
+                    <textarea id="new-questions" class="field" style="min-height:72px;" placeholder="como sincronizar obsidian&#10;integrar vault do obsidian" oninput="updateCreatePreview()"></textarea>
+                  </div>
+                  <div class="form-group"><label>Tags / Stack (separadas por vírgula)</label><input id="new-tags" class="field mono" placeholder="arquitetura, python, mcp, deploy" oninput="updateCreatePreview()" /></div>
+                  <div class="form-group"><label>Conteúdo Markdown (aceita [[wikilinks]] e #tags)</label><textarea id="new-body" class="field" placeholder="Descreva contexto, passos, regras de negócio ou solução..." oninput="updateCreatePreview()"></textarea></div>
+                  <div class="row">
+                    <button class="btn-primary" onclick="createDoc(false)">Salvar como Draft</button>
+                    <button id="force-save-btn" class="btn-ghost hidden" onclick="createDoc(true)">Salvar mesmo assim</button>
+                  </div>
+                  <div id="create-feedback"></div>
                 </div>
               </div>
-              <div class="form-group"><label id="label-new-title">Título do Playbook</label><input id="new-title" class="field" placeholder="Ex.: Playbook de Deploy Zero-Downtime" /></div>
-              <div id="wrap-new-questions" class="form-group hidden">
-                <label>Variações comuns da pergunta (uma por linha, opcional)</label>
-                <textarea id="new-questions" class="field" style="min-height:70px;" placeholder="como sincronizar obsidian&#10;integrar vault do obsidian"></textarea>
+
+              <!-- Live Preview & Guide Sidebar (balances the 2-column grid cleanly) -->
+              <div class="panel">
+                <span class="eyebrow">Obsidian-Native · Preview ao Vivo</span>
+                <div class="panel-title">Arquivo Markdown Gerado</div>
+                <pre id="create-preview" class="code" style="min-height:220px;"></pre>
+                <div style="margin-top:12px;font-size:12px;color:var(--shell-muted);line-height:1.55;">
+                  <strong style="color:var(--shell-secondary);display:block;margin-bottom:4px;">Boas práticas da Alexandria:</strong>
+                  · Use <code>[[Título da Nota]]</code> para criar links e backlinks automáticos.<br/>
+                  · O <strong>Secret Scanner</strong> bloqueia tokens, senhas e chaves privadas.<br/>
+                  · Novos registros entram como <code>○ draft</code> na <strong>Inbox de Curadoria</strong>.
+                </div>
               </div>
-              <div class="form-group"><label>Tags / Stack (separadas por vírgula)</label><input id="new-tags" class="field mono" placeholder="arquitetura, python, mcp, deploy" /></div>
-              <div class="form-group"><label>Conteúdo Markdown (aceita [[wikilinks]] e #tags)</label><textarea id="new-body" class="field" placeholder="Descreva contexto, passos, regras de negócio ou solução..."></textarea></div>
-              <div class="row">
-                <button class="btn-primary" onclick="createDoc(false)">Salvar como Draft</button>
-                <button id="force-save-btn" class="btn-ghost hidden" onclick="createDoc(true)">Salvar mesmo assim</button>
-              </div>
-              <div id="create-feedback"></div>
             </div>
           </section>
 
@@ -892,35 +1021,38 @@ UI_HTML = """<!DOCTYPE html>
               <div>
                 <span class="eyebrow">Protocolo MCP Nativo · stdio + Streamable HTTP</span>
                 <h1>MCP &amp; Tokens de Acesso</h1>
-                <p>Gerencie tokens Bearer com escopo por Knowledge Base e teste chamadas JSON-RPC 2.0 ao vivo.</p>
+                <p>Compartilhe seletivamente suas Knowledge Bases com colegas ou agentes usando tokens Bearer por KB.</p>
               </div>
             </div>
             <div class="grid-2col">
               <div class="panel">
                 <span class="eyebrow">Escopo por Knowledge Base</span>
-                <h3 style="margin:4px 0 10px;">Tokens Bearer (Streamable HTTP)</h3>
-                <div class="form-group"><label>Nome do Token</label><input id="tok-name" class="field" placeholder="Ex.: Agente Ultron / Suporte" /></div>
-                <div class="row">
-                  <div class="form-group" style="flex:1;"><label>KBs Permitidas</label><input id="tok-kbs" class="field mono" value="*" placeholder="playbooks,faqs ou *" /></div>
-                  <div class="form-group" style="width:160px;">
+                <div class="panel-title">Tokens Bearer (Streamable HTTP)</div>
+                <div class="form-group"><label>Nome do Token</label><input id="tok-name" class="field" placeholder="Ex.: Colega João / Agente Ultron" /></div>
+                <div class="form-grid-2">
+                  <div class="form-group"><label>KBs Permitidas</label><input id="tok-kbs" class="field mono" value="playbooks,faqs,context" placeholder="playbooks,faqs ou *" /></div>
+                  <div class="form-group">
                     <label>Permissões</label>
                     <select id="tok-perms" class="field">
+                      <option value="read">Somente Leitura (Seguro p/ compartilhar)</option>
                       <option value="read,write">Leitura + Escrita</option>
-                      <option value="read">Somente Leitura</option>
                     </select>
                   </div>
                 </div>
-                <button class="btn-primary" onclick="createToken()">Gerar Token</button>
+                <div class="row">
+                  <button class="btn-primary" onclick="createToken()">Gerar Token</button>
+                  <button class="btn-ghost" onclick="copyMcpConfigSnippet()">Copiar mcp_config.json</button>
+                </div>
                 <div id="tok-created"></div>
                 <div id="tok-list" style="margin-top:14px;"></div>
               </div>
 
               <div class="panel">
                 <span class="eyebrow">JSON-RPC 2.0 ao Vivo</span>
-                <h3 style="margin:4px 0 10px;">Playground MCP</h3>
+                <div class="panel-title">Playground MCP</div>
                 <div class="form-group">
-                  <label>Authorization Bearer (opcional)</label>
-                  <input id="mcp-bearer" class="field mono" placeholder="alx_... (vazio = acesso local)" />
+                  <label>Authorization Bearer (opcional — teste isolamento de KB)</label>
+                  <input id="mcp-bearer" class="field mono" placeholder="alx_... (vazio = acesso local completo)" />
                 </div>
                 <div class="row" style="margin-bottom:12px;">
                   <button class="btn-ghost mono" onclick="callMcpPreset('tools/list', {})">tools/list</button>
@@ -953,7 +1085,7 @@ UI_HTML = """<!DOCTYPE html>
 
   <!-- MODAL DE EDIÇÃO -->
   <div id="edit-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeEditModal()">
-    <div class="panel" style="width:100%;max-width:720px;margin:0;">
+    <div class="panel" style="width:100%;max-width:740px;margin:0;">
       <div class="row" style="justify-content:space-between;margin-bottom:12px;">
         <div>
           <span class="eyebrow mono" id="edit-doc-id"></span>
@@ -972,9 +1104,20 @@ UI_HTML = """<!DOCTYPE html>
     </div>
   </div>
 
+  <div id="toast" class="toast hidden"></div>
+
   <script>
     let selectedKb = "";
     let selectedType = "";
+    let currentCreateElement = "playbook";
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
 
     function applyTheme(theme) {
       document.documentElement.setAttribute("data-theme", theme);
@@ -1005,6 +1148,7 @@ UI_HTML = """<!DOCTYPE html>
       if (name === "inbox") loadInbox();
       if (name === "mcp") loadTokens();
       if (name === "obsidian") loadObsidian();
+      if (name === "create") updateCreatePreview();
     }
 
     function setTypeFilter(type, btn) {
@@ -1025,7 +1169,7 @@ UI_HTML = """<!DOCTYPE html>
       const list = document.getElementById("kb-list");
       const select = document.getElementById("new-kb");
       list.innerHTML = `<button class="nav-item ${selectedKb === "" ? "active" : ""}" onclick="selectKb('')">
-        <span class="nav-item-left"><span class="kb-dot mixed"></span><span>Todas as KBs</span></span>
+        <span class="nav-item-left"><span class="kb-dot mixed"></span><span>Todas as Bases</span></span>
       </button>`;
       select.innerHTML = "";
       data.knowledgeBases.forEach(kb => {
@@ -1058,35 +1202,67 @@ UI_HTML = """<!DOCTYPE html>
     }
 
     function selectCreateElement(el) {
+      currentCreateElement = el;
       document.querySelectorAll("#element-picker .element-card").forEach(c => {
         c.classList.toggle("active", c.getAttribute("data-el") === el);
       });
       const isKb = el === "knowledge_base";
       document.getElementById("create-kb-form").classList.toggle("hidden", !isKb);
       document.getElementById("create-doc-form").classList.toggle("hidden", isKb);
-      if (isKb) return;
+      if (!isKb) {
+        document.getElementById("new-type").value = el;
+        document.getElementById("wrap-new-project").classList.toggle("hidden", el !== "app_context" && el !== "learning");
+        document.getElementById("wrap-new-subtype").classList.toggle("hidden", el !== "learning");
+        document.getElementById("wrap-new-questions").classList.toggle("hidden", el !== "faq");
 
-      document.getElementById("new-type").value = el;
-      document.getElementById("wrap-new-project").classList.toggle("hidden", el !== "app_context" && el !== "learning");
-      document.getElementById("wrap-new-subtype").classList.toggle("hidden", el !== "learning");
-      document.getElementById("wrap-new-questions").classList.toggle("hidden", el !== "faq");
+        const defaults = {
+          playbook: { kb: "playbooks", label: "Título do Playbook", ph: "Ex.: Playbook de Deploy Zero-Downtime" },
+          learning: { kb: "learnings", label: "Título da Nota de Aprendizado", ph: "Ex.: Fechar conexões SQLite no Windows" },
+          app_context: { kb: "context", label: "Título do Contexto de Aplicação", ph: "Ex.: Arquitetura e Regras de Negócio — Checkout API" },
+          faq: { kb: "faqs", label: "Pergunta Principal (FAQ)", ph: "Ex.: Como conectar meu Vault do Obsidian?" },
+        };
+        const cfg = defaults[el] || defaults.playbook;
+        const kbSel = document.getElementById("new-kb");
+        if ([...kbSel.options].some(o => o.value === cfg.kb)) kbSel.value = cfg.kb;
+        document.getElementById("label-new-title").textContent = cfg.label;
+        document.getElementById("new-title").placeholder = cfg.ph;
+      }
+      updateCreatePreview();
+    }
 
-      const defaults = {
-        playbook: { kb: "playbooks", label: "Título do Playbook", ph: "Ex.: Playbook de Deploy Zero-Downtime" },
-        learning: { kb: "learnings", label: "Título da Nota de Aprendizado", ph: "Ex.: Fechar conexões SQLite no Windows" },
-        app_context: { kb: "context", label: "Título do Contexto de Aplicação", ph: "Ex.: Arquitetura e Regras de Negócio — Checkout API" },
-        faq: { kb: "faqs", label: "Pergunta Principal (FAQ)", ph: "Ex.: Como conectar meu Vault do Obsidian?" },
-      };
-      const cfg = defaults[el] || defaults.playbook;
-      const kbSel = document.getElementById("new-kb");
-      if ([...kbSel.options].some(o => o.value === cfg.kb)) kbSel.value = cfg.kb;
-      document.getElementById("label-new-title").textContent = cfg.label;
-      document.getElementById("new-title").placeholder = cfg.ph;
+    function updateCreatePreview() {
+      const pre = document.getElementById("create-preview");
+      if (!pre) return;
+      if (currentCreateElement === "knowledge_base") {
+        const name = document.getElementById("new-kb-name").value.trim() || "Minha Base";
+        const slug = document.getElementById("new-kb-slug").value.trim() || "minha-base";
+        const kind = document.getElementById("new-kb-kind").value;
+        const desc = document.getElementById("new-kb-desc").value.trim() || "Descrição da Base de Conhecimento";
+        pre.textContent = JSON.stringify({ slug, name, kind, path: "knowledge-bases/" + slug, description: desc, readOnly: false }, null, 2);
+        return;
+      }
+      const type = document.getElementById("new-type").value;
+      const kb = document.getElementById("new-kb").value || "playbooks";
+      const title = document.getElementById("new-title").value.trim() || "Título do Documento";
+      const project = document.getElementById("new-project").value.trim();
+      const tags = document.getElementById("new-tags").value.split(",").map(s => s.trim()).filter(Boolean);
+      const body = document.getElementById("new-body").value.trim() || "## Contexto\\nEscreva em Markdown usando [[wikilinks]]...";
+      const lines = [
+        "---",
+        "id: " + kb + "/" + slugifyClient(title),
+        "title: " + title,
+        "type: " + type,
+        "status: draft",
+        "version: 1"
+      ];
+      if (project && (type === "app_context" || type === "learning")) lines.push("project: " + project);
+      if (tags.length) lines.push("tags: [" + tags.join(", ") + "]");
+      lines.push("---", "", "# " + title, "", body);
+      pre.textContent = lines.join("\\n");
     }
 
     function autoFillKbSlug() {
-      const name = document.getElementById("new-kb-name").value;
-      document.getElementById("new-kb-slug").value = slugifyClient(name);
+      document.getElementById("new-kb-slug").value = slugifyClient(document.getElementById("new-kb-name").value);
     }
 
     async function createKnowledgeBase() {
@@ -1109,17 +1285,20 @@ UI_HTML = """<!DOCTYPE html>
         fb.innerHTML = `<div class="alert err">${escapeHtml(data.error || "Erro ao criar Base de Conhecimento")}</div>`;
         return;
       }
-      fb.innerHTML = `<div class="alert ok">✓ Base de Conhecimento <code>kb://${escapeHtml(slug)}</code> criada e disponível na barra lateral!</div>`;
+      fb.innerHTML = `<div class="alert ok">✓ Base de Conhecimento <code>kb://${escapeHtml(slug)}</code> criada!</div>`;
       document.getElementById("new-kb-name").value = "";
       document.getElementById("new-kb-slug").value = "";
       document.getElementById("new-kb-desc").value = "";
+      showToast("Base kb://" + slug + " criada com sucesso");
       await loadKbs();
+      updateCreatePreview();
     }
 
     function prefillFaqFromGap(query) {
       openCreateElement("faq");
       document.getElementById("new-title").value = query;
       document.getElementById("new-body").focus();
+      updateCreatePreview();
     }
 
     async function runSearch() {
@@ -1127,6 +1306,8 @@ UI_HTML = """<!DOCTYPE html>
       const params = new URLSearchParams({ q, kb: selectedKb, type: selectedType, detail: "full" });
       const res = await fetch("/api/search?" + params.toString());
       const data = await res.json();
+      const countEl = document.getElementById("results-count");
+      if (countEl) countEl.textContent = data.results.length + " item(ns)";
       const container = document.getElementById("results");
       if (!data.results.length) {
         container.innerHTML = `
@@ -1140,17 +1321,30 @@ UI_HTML = """<!DOCTYPE html>
       window.__docsById = {};
       data.results.forEach(doc => { window.__docsById[doc.id] = doc; });
       container.innerHTML = data.results.map(doc => `
-        <div class="doc-card">
-          <div class="doc-header">
-            <div>
-              <span class="eyebrow mono">kb://${escapeHtml(doc.kb)}</span>
-              <h3 class="doc-title">${escapeHtml(doc.title)}</h3>
-              <div class="meta">
-                <span class="pill ${doc.status}">${statusLabel(doc.status)}</span>
-                <span class="pill kind-${doc.type}">[${doc.type}]</span>
-                ${(doc.tags || []).map(t => `<span class="pill mono">#${escapeHtml(t)}</span>`).join("")}
-                ${(doc.wikilinks || []).map(l => `<span class="wikilink-chip" onclick="searchByWikilink('${escapeHtml(l).replace(/'/g, "\\'")}')">[[${escapeHtml(l)}]]</span>`).join("")}
-              </div>
+        <article class="doc-card">
+          <div class="doc-zone-head">
+            <div class="doc-top-meta">
+              <span class="eyebrow mono">kb://${escapeHtml(doc.kb)}${doc.project ? " · project:" + escapeHtml(doc.project) : ""}</span>
+              <span class="pill ${doc.status}">${statusLabel(doc.status)}</span>
+            </div>
+            <h3 class="doc-title">${escapeHtml(doc.title)}</h3>
+            <div class="meta">
+              <span class="pill kind-${doc.type}">[${doc.type}]</span>
+              ${(doc.tags || []).map(t => `<span class="pill mono">#${escapeHtml(t)}</span>`).join("")}
+              ${(doc.wikilinks || []).map(l => `<span class="wikilink-chip" onclick="searchByWikilink('${escapeHtml(l).replace(/'/g, "\\'")}')">[[${escapeHtml(l)}]]</span>`).join("")}
+            </div>
+          </div>
+
+          <div class="doc-zone-body">
+            <div class="doc-body">${escapeHtml(doc.body || doc.summary || "")}</div>
+          </div>
+
+          <div class="doc-zone-footer">
+            <div class="row">
+              <button class="btn-ghost" onclick="sendFeedback('${doc.id}', 'helpful')">✓ Útil (${(doc.feedback && doc.feedback.helpful) || 0})</button>
+              <button class="btn-ghost" onclick="sendFeedback('${doc.id}', 'outdated')">▲ Desatualizado (${(doc.feedback && doc.feedback.outdated) || 0})</button>
+              <button class="btn-ghost" onclick="sendFeedback('${doc.id}', 'failed')">✕ Falhou (${(doc.feedback && doc.feedback.failed) || 0})</button>
+              ${(doc.backlinks && doc.backlinks.length) ? `<span style="font-size:11.5px;color:var(--shell-muted);margin-left:4px;">Backlinks: ${doc.backlinks.map(b => `<span class="wikilink-chip" onclick="searchByWikilink('${escapeHtml(b.title).replace(/'/g, "\\'")}')">[[${escapeHtml(b.title)}]]</span>`).join(" ")}</span>` : ""}
             </div>
             <div class="row">
               <button class="btn-ghost" onclick="openEditModalById('${escapeHtml(doc.id).replace(/'/g, "\\'")}')">Editar</button>
@@ -1160,21 +1354,13 @@ UI_HTML = """<!DOCTYPE html>
               <button class="btn-ghost" onclick="setStatus('${doc.id}', 'deprecated')">Depreciar</button>
             </div>
           </div>
-          <div class="doc-body">${escapeHtml(doc.body || doc.summary || "")}</div>
-          <div class="row" style="justify-content:space-between;">
-            <div class="row">
-              <button class="btn-ghost" onclick="sendFeedback('${doc.id}', 'helpful')">✓ Útil (${(doc.feedback && doc.feedback.helpful) || 0})</button>
-              <button class="btn-ghost" onclick="sendFeedback('${doc.id}', 'outdated')">▲ Desatualizado (${(doc.feedback && doc.feedback.outdated) || 0})</button>
-              <button class="btn-ghost" onclick="sendFeedback('${doc.id}', 'failed')">✕ Falhou (${(doc.feedback && doc.feedback.failed) || 0})</button>
-            </div>
-            ${(doc.backlinks && doc.backlinks.length) ? `<div class="row" style="font-size:12px;color:var(--shell-muted);">Backlinks: ${doc.backlinks.map(b => `<span class="wikilink-chip" onclick="searchByWikilink('${escapeHtml(b.title).replace(/'/g, "\\'")}')">[[${escapeHtml(b.title)}]]</span>`).join(" ")}</div>` : ""}
-          </div>
-        </div>
+        </article>
       `).join("");
     }
 
     async function sendFeedback(id, outcome) {
       await fetch("/api/documents/feedback", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ id, outcome }) });
+      showToast("Feedback registrado (" + outcome + ")");
       runSearch();
     }
 
@@ -1182,6 +1368,7 @@ UI_HTML = """<!DOCTYPE html>
       const title = prompt("Título do novo Playbook consolidado:", "Playbook — " + sourceTitle);
       if (!title) return;
       await fetch("/api/documents/promote", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ sourceIds: [sourceId], title }) });
+      showToast("Rascunho de Playbook enviado para a Inbox");
       await loadInbox();
       runSearch();
     }
@@ -1194,6 +1381,7 @@ UI_HTML = """<!DOCTYPE html>
         supersededBy = prompt("ID do documento substituto (opcional):", "") || undefined;
       }
       await fetch("/api/documents/status", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ id, status, reason, supersededBy }) });
+      showToast("Status atualizado para " + status);
       runSearch();
     }
 
@@ -1208,6 +1396,7 @@ UI_HTML = """<!DOCTYPE html>
 
     async function resolveProposal(id, decision) {
       await fetch("/api/proposals/resolve", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ id, decision }) });
+      showToast(decision === "approved" ? "Proposta aplicada como nova versão" : "Proposta rejeitada");
       await loadInbox();
       runSearch();
     }
@@ -1220,20 +1409,24 @@ UI_HTML = """<!DOCTYPE html>
 
       document.getElementById("proposals-list").innerHTML = proposals.length
         ? `<h3 style="margin-bottom:10px;">Propostas de Atualização (${proposals.length})</h3>` + proposals.map(p => `
-            <div class="doc-card" style="border-color:var(--shell-primary);">
-              <div class="doc-header">
-                <div>
+            <article class="doc-card" style="border-color:var(--shell-primary);">
+              <div class="doc-zone-head">
+                <div class="doc-top-meta">
                   <span class="eyebrow mono">${escapeHtml(p.docId)} · ${escapeHtml(p.id)}</span>
-                  <h3 class="doc-title">${escapeHtml(p.proposedTitle)}</h3>
-                  ${p.reason ? `<p style="font-size:12.5px;color:var(--shell-muted);">${escapeHtml(p.reason)}</p>` : ""}
+                  <span class="pill validated">proposta diff</span>
                 </div>
+                <h3 class="doc-title">${escapeHtml(p.proposedTitle)}</h3>
+                ${p.reason ? `<p style="font-size:12.5px;color:var(--shell-muted);">${escapeHtml(p.reason)}</p>` : ""}
+              </div>
+              <div class="doc-zone-body"><pre class="code">${renderDiffHtml(p.diff)}</pre></div>
+              <div class="doc-zone-footer">
+                <span class="eyebrow">Aprovar incrementa a versão do Playbook</span>
                 <div class="row">
                   <button class="btn-primary" onclick="resolveProposal('${p.id}', 'approved')">Aprovar &amp; Aplicar</button>
                   <button class="btn-ghost" onclick="resolveProposal('${p.id}', 'rejected')">Rejeitar</button>
                 </div>
               </div>
-              <pre class="code" style="margin-top:8px;">${renderDiffHtml(p.diff)}</pre>
-            </div>
+            </article>
           `).join("")
         : "";
 
@@ -1244,21 +1437,25 @@ UI_HTML = """<!DOCTYPE html>
       }
       container.innerHTML = drafts.length
         ? `<h3 style="margin-bottom:10px;">Rascunhos Capturados (${drafts.length})</h3>` + drafts.map(doc => `
-            <div class="doc-card">
-              <div class="doc-header">
-                <div>
+            <article class="doc-card">
+              <div class="doc-zone-head">
+                <div class="doc-top-meta">
                   <span class="eyebrow mono">kb://${escapeHtml(doc.kb)} · ${escapeHtml(doc.id)}</span>
-                  <h3 class="doc-title">${escapeHtml(doc.title)}</h3>
-                  <div class="meta"><span class="pill draft">○ draft</span><span class="pill kind-${doc.type}">[${doc.type}]</span></div>
+                  <span class="pill draft">○ draft</span>
                 </div>
+                <h3 class="doc-title">${escapeHtml(doc.title)}</h3>
+                <div class="meta"><span class="pill kind-${doc.type}">[${doc.type}]</span></div>
+              </div>
+              <div class="doc-zone-body"><div class="doc-body">${escapeHtml(doc.body || "")}</div></div>
+              <div class="doc-zone-footer">
+                <span class="eyebrow">Curadoria</span>
                 <div class="row">
                   <button class="btn-primary" onclick="setStatus('${doc.id}', 'validated').then(loadInbox)">Validar</button>
                   <button class="btn-ghost" onclick="setStatus('${doc.id}', 'canonical').then(loadInbox)">Canônico</button>
                   <button class="btn-ghost" onclick="setStatus('${doc.id}', 'deprecated').then(loadInbox)">Descartar</button>
                 </div>
               </div>
-              <div class="doc-body">${escapeHtml(doc.body || "")}</div>
-            </div>
+            </article>
           `).join("")
         : "";
     }
@@ -1295,12 +1492,15 @@ UI_HTML = """<!DOCTYPE html>
       fb.innerHTML = `<div class="alert ok">Registrado em <code>${escapeHtml(data.document.id)}</code> como <strong>○ draft</strong>.</div>`;
       document.getElementById("new-title").value = "";
       document.getElementById("new-body").value = "";
+      showToast("Salvo na Inbox como draft");
+      updateCreatePreview();
       loadInbox();
       runSearch();
     }
 
     async function syncAll() {
       await fetch("/api/sync", { method: "POST" });
+      showToast("Knowledge Bases sincronizadas");
       runSearch();
     }
 
@@ -1387,18 +1587,21 @@ UI_HTML = """<!DOCTYPE html>
       const data = await res.json();
       if (!res.ok) { fb.innerHTML = `<div class="alert err">${escapeHtml(data.error || "Erro")}</div>`; return; }
       fb.innerHTML = `<div class="alert ok">✓ Obsidian sincronizado: <strong>${data.sync.indexed}</strong> notas em <code>kb://${escapeHtml(slug)}</code>.</div>`;
+      showToast("Vault Obsidian conectado!");
       await loadKbs();
       await loadObsidian();
     }
 
     async function syncObsidianKb(slug) {
       await fetch("/api/sync", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ kb: slug }) });
+      showToast("Vault sincronizado");
       loadObsidian();
     }
     async function disconnectObsidianKb(slug) {
       if (!confirm("Desconectar este Vault? Nenhum arquivo do Obsidian será apagado.")) return;
       await fetch("/api/obsidian/disconnect", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ slug }) });
       if (selectedKb === slug) selectedKb = "";
+      showToast("Vault desconectado (arquivos preservados)");
       await loadKbs();
       await loadObsidian();
     }
@@ -1435,6 +1638,7 @@ UI_HTML = """<!DOCTYPE html>
       const data = await res.json();
       if (!res.ok) { fb.innerHTML = `<div class="alert err">${escapeHtml(data.error)}</div>`; return; }
       closeEditModal();
+      showToast("Nova versão salva");
       runSearch();
     }
 
@@ -1463,10 +1667,25 @@ UI_HTML = """<!DOCTYPE html>
       document.getElementById("tok-created").innerHTML = `<div class="alert ok">Token gerado: <code style="user-select:all;">${escapeHtml(data.token)}</code></div>`;
       document.getElementById("mcp-bearer").value = data.token;
       document.getElementById("tok-name").value = "";
+      showToast("Token Bearer criado!");
       loadTokens();
+    }
+    function copyMcpConfigSnippet() {
+      const tok = document.getElementById("mcp-bearer").value.trim() || "alx_SEU_TOKEN_AQUI";
+      const snippet = JSON.stringify({
+        mcpServers: {
+          alexandria: {
+            url: window.location.origin + "/mcp",
+            headers: { Authorization: "Bearer " + tok }
+          }
+        }
+      }, null, 2);
+      navigator.clipboard?.writeText(snippet);
+      showToast("mcp_config.json copiado!");
     }
     async function revokeToken(id) {
       await fetch("/api/tokens/revoke", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ id }) });
+      showToast("Token revogado");
       loadTokens();
     }
 
@@ -1493,6 +1712,9 @@ UI_HTML = """<!DOCTYPE html>
       const gapsHtml = (d.recentZeroResultQueries || []).length
         ? d.recentZeroResultQueries.map(q => `<div class="gap-row"><div><strong class="mono">${escapeHtml(q.query)}</strong><div style="font-size:11px;color:var(--shell-muted);">${escapeHtml(q.createdAt)}</div></div><button class="btn-ghost" onclick="prefillFaqFromGap('${escapeHtml(q.query).replace(/'/g, "\\'")}')">Criar FAQ</button></div>`).join("")
         : `<p style="color:var(--shell-muted);font-size:12.5px;">Nenhuma lacuna registrada.</p>`;
+      const brokenHtml = (d.brokenWikilinks || []).length
+        ? d.brokenWikilinks.map(b => `<div class="gap-row"><div><strong class="mono">[[${escapeHtml(b.target)}]]</strong><div style="font-size:11px;color:var(--shell-muted);">em ${escapeHtml(b.source)}</div></div></div>`).join("")
+        : `<p style="color:var(--shell-muted);font-size:12.5px;">Nenhum wikilink quebrado detectado.</p>`;
 
       document.getElementById("doctor-content").innerHTML = `
         <div class="stat-grid">
@@ -1501,9 +1723,12 @@ UI_HTML = """<!DOCTYPE html>
           <div class="stat"><strong style="color:var(--shell-accent);">${a.queries.resolutionRatePct}%</strong><span>Resolução (${a.queries.total} buscas)</span></div>
           <div class="stat"><strong style="color:var(--alex-status-draft);">${d.draftDocuments}</strong><span>Drafts na Inbox</span></div>
         </div>
-        <div class="panel"><h3 style="margin-bottom:10px;">Top Hits</h3>${topHitsHtml}</div>
-        <div class="panel"><h3 style="margin-bottom:10px;">Itens Sinalizados (Anti-Entropia)</h3>${reviewHtml}</div>
-        <div class="panel"><h3 style="margin-bottom:10px;">Lacunas (Buscas Sem Resultado)</h3>${gapsHtml}</div>
+        <div class="grid-2col">
+          <div class="panel"><span class="eyebrow">Consumo MCP</span><div class="panel-title">Top Hits</div>${topHitsHtml}</div>
+          <div class="panel"><span class="eyebrow">Anti-Entropia</span><div class="panel-title">Itens Sinalizados</div>${reviewHtml}</div>
+          <div class="panel"><span class="eyebrow">Descoberta de Dúvidas</span><div class="panel-title">Lacunas (Zero-Result)</div>${gapsHtml}</div>
+          <div class="panel"><span class="eyebrow">Grafo Obsidian</span><div class="panel-title">Wikilinks Quebrados</div>${brokenHtml}</div>
+        </div>
       `;
     }
 
@@ -1511,7 +1736,7 @@ UI_HTML = """<!DOCTYPE html>
       return String(str).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     }
 
-    loadKbs().then(() => { runSearch(); loadInbox(); });
+    loadKbs().then(() => { runSearch(); loadInbox(); updateCreatePreview(); });
   </script>
 </body>
 </html>
