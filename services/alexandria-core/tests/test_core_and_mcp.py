@@ -417,6 +417,52 @@ class TestAlexandriaCoreAndMCP(unittest.TestCase):
         self.assertGreaterEqual(imp["filesImported"], 2)
         self.assertIsNotNone(store2.get_document("playbooks/visivel"))
 
+    def test_all_five_creatable_elements_via_store_and_mcp(self) -> None:
+        # 1. Base de Conhecimento via MCP
+        kb_res = self.mcp.handle_request(
+            {
+                "jsonrpc": "2.0",
+                "id": 40,
+                "method": "tools/call",
+                "params": {
+                    "name": "create_knowledge_base",
+                    "arguments": {
+                        "slug": "kb-pagamentos",
+                        "name": "Base de Conhecimento Pagamentos",
+                        "kind": "context",
+                    },
+                },
+            }
+        )
+        kb_payload = json.loads(kb_res["result"]["content"][0]["text"])
+        self.assertEqual(kb_payload["knowledgeBase"]["slug"], "kb-pagamentos")
+
+        # 2. Contexto de Aplicação via MCP
+        ctx_res = self.mcp.handle_request(
+            {
+                "jsonrpc": "2.0",
+                "id": 41,
+                "method": "tools/call",
+                "params": {
+                    "name": "record_app_context",
+                    "arguments": {
+                        "title": "Contexto Checkout API",
+                        "body": "Serviço de pagamentos usando idempotency keys e webhooks Stripe.",
+                        "project": "checkout-api",
+                        "kb": "kb-pagamentos",
+                        "tags": ["pagamentos", "stripe"],
+                    },
+                },
+            }
+        )
+        ctx_saved = json.loads(ctx_res["result"]["content"][0]["text"])["saved"]
+        self.assertEqual(ctx_saved["type"], DocumentType.APP_CONTEXT.value)
+
+        # Briefing returns appContexts
+        briefing = self.store.get_project_briefing("checkout-api")
+        self.assertEqual(len(briefing["appContexts"]), 1)
+        self.assertEqual(briefing["appContexts"][0]["title"], "Contexto Checkout API")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -5,7 +5,14 @@ import sys
 from typing import Any
 
 from alexandria_core import __version__
-from alexandria_core.domain.models import DocumentStatus, DocumentType, KnowledgeDocument, Scope
+from alexandria_core.domain.models import (
+    DocumentStatus,
+    DocumentType,
+    KnowledgeBase,
+    KnowledgeBaseKind,
+    KnowledgeDocument,
+    Scope,
+)
 from alexandria_core.security.auth import AccessToken
 from alexandria_core.security.secret_scanner import SecretDetectedError
 from alexandria_core.storage.local_store import LocalKnowledgeStore
@@ -38,7 +45,7 @@ class AlexandriaMCPServer:
                         "project": {"type": "string", "description": "ID do projeto atual para priorização contextual."},
                         "type": {
                             "type": "string",
-                            "enum": ["playbook", "learning", "reference", "faq"],
+                            "enum": ["playbook", "learning", "app_context", "reference", "faq"],
                         },
                         "include_linked": {"type": "boolean", "default": False},
                         "detail": {"type": "string", "enum": ["summary", "full"], "default": "summary"},
@@ -168,6 +175,40 @@ class AlexandriaMCPServer:
                 },
             },
             {
+                "name": "create_knowledge_base",
+                "description": "Cria uma nova Base de Conhecimento (Knowledge Base) na Alexandria.",
+                "inputSchema": {
+                    "type": "object",
+                    "required": ["slug", "name"],
+                    "properties": {
+                        "slug": {"type": "string", "description": "Identificador kebab-case (ex: kb-pagamentos)."},
+                        "name": {"type": "string", "description": "Nome legível da Base de Conhecimento."},
+                        "kind": {
+                            "type": "string",
+                            "enum": ["playbooks", "learnings", "context", "obsidian", "faq", "mixed"],
+                            "default": "mixed",
+                        },
+                        "description": {"type": "string"},
+                        "scope": {"type": "string", "enum": ["global", "project", "personal"], "default": "global"},
+                    },
+                },
+            },
+            {
+                "name": "record_app_context",
+                "description": "Registra um Contexto de Aplicação (arquitetura, domínio, stack, regras de negócio) para apoiar agentes de IA.",
+                "inputSchema": {
+                    "type": "object",
+                    "required": ["title", "body"],
+                    "properties": {
+                        "title": {"type": "string"},
+                        "body": {"type": "string"},
+                        "project": {"type": "string", "description": "ID da aplicação ou projeto."},
+                        "kb": {"type": "string", "default": "context"},
+                        "tags": {"type": "array", "items": {"type": "string"}},
+                    },
+                },
+            },
+            {
                 "name": "propose_playbook_update",
                 "description": "Envia uma proposta de atualização para um playbook existente (gera diff na Inbox sem sobrescrever o canônico até aprovação humana).",
                 "inputSchema": {
@@ -254,9 +295,11 @@ class AlexandriaMCPServer:
         elif name == "get_project_briefing":
             briefing = self.store.get_project_briefing(args["project"], limit=int(args.get("limit", 10)))
             if token:
-                for key in ("playbooks", "learnings", "references", "faqs"):
+                for key in ("playbooks", "learnings", "appContexts", "references", "faqs"):
                     briefing[key] = [d for d in briefing[key] if token.allows_kb(d["kb"])]
-                briefing["totalItems"] = sum(len(briefing[k]) for k in ("playbooks", "learnings", "references", "faqs"))
+                briefing["totalItems"] = sum(
+                    len(briefing[k]) for k in ("playbooks", "learnings", "appContexts", "references", "faqs")
+                )
             result = briefing
         elif name == "answer_faq":
             check_kb_read(args.get("kb"))
@@ -326,6 +369,38 @@ class AlexandriaMCPServer:
                 title=args["title"],
                 body=args["answer"],
                 questions=list(args.get("questions", [])),
+                status=DocumentStatus.DRAFT.value,
+                tags=list(args.get("tags", [])),
+            )
+            saved = self.store.save_document(doc)
+            result = {"saved": saved.to_dict(summary_only=True)}
+        elif name == "create_knowledge_base":
+            if token and not token.allows_write():
+                raise PermissionError(f"Token '{token.name}' possui apenas permissão de leitura.")
+            slug = str(args["slug"]).strip().lower()
+            kb = self.store.register_kb(
+                KnowledgeBase(
+                    slug=slug,
+                    name=str(args["name"]).strip(),
+                    path=f"knowledge-bases/{slug}",
+                    kind=str(args.get("kind", KnowledgeBaseKind.MIXED.value)),
+                    description=str(args.get("description", "")),
+                    scope=str(args.get("scope", Scope.GLOBAL.value)),
+                )
+            )
+            result = {"knowledgeBase": kb.to_dict()}
+        elif name == "record_app_context":
+            target_kb = args.get("kb", "context")
+            check_kb_write(target_kb)
+            doc = KnowledgeDocument(
+                id="",
+                kb=target_kb,
+                type=DocumentType.APP_CONTEXT.value,
+                subtype="note",
+                title=args["title"],
+                body=args["body"],
+                scope=Scope.PROJECT.value if args.get("project") else Scope.GLOBAL.value,
+                project=args.get("project"),
                 status=DocumentStatus.DRAFT.value,
                 tags=list(args.get("tags", [])),
             )

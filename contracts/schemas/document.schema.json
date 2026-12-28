@@ -9,7 +9,7 @@
     "kb": { "type": "string" },
     "type": {
       "type": "string",
-      "enum": ["playbook", "learning", "reference", "faq"]
+      "enum": ["playbook", "learning", "app_context", "reference", "faq"]
     },
     "subtype": {
       "type": "string",

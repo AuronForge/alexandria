@@ -53,10 +53,11 @@ def seed_demo_content(store: LocalKnowledgeStore) -> None:
             KnowledgeDocument(
                 id="context/arquitetura-mcp-first",
                 kb="context",
-                type=DocumentType.REFERENCE.value,
+                type=DocumentType.APP_CONTEXT.value,
                 subtype="note",
-                title="Base de Contexto — Arquitetura MCP-First da Alexandria",
-                scope=Scope.GLOBAL.value,
+                title="Contexto de Aplicação — Arquitetura MCP-First da Alexandria",
+                scope=Scope.PROJECT.value,
+                project="alexandria-demo",
                 status=DocumentStatus.VALIDATED.value,
                 tags=["arquitetura", "mcp", "obsidian", "second-brain"],
                 body=(
@@ -346,15 +347,21 @@ def create_server(
                         )
                         return
                 try:
+                    project_val = str(body.get("project", "")).strip() or None
+                    questions_val = [str(q).strip() for q in (body.get("questions") or []) if str(q).strip()]
                     doc = store.save_document(
                         KnowledgeDocument(
                             id="",
                             kb=str(body.get("kb", "learnings")),
                             type=doc_type,
+                            subtype=str(body.get("subtype", "")).strip() or None,
                             title=title,
                             body=content,
+                            scope=Scope.PROJECT.value if project_val else Scope.GLOBAL.value,
+                            project=project_val,
                             status=DocumentStatus.DRAFT.value,
                             tags=list(body.get("tags", [])),
+                            questions=questions_val,
                         )
                     )
                     self._send_json(HTTPStatus.CREATED, {"document": doc.to_dict(summary_only=False)})

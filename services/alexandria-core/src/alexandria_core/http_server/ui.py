@@ -430,8 +430,34 @@ UI_HTML = """<!DOCTYPE html>
     .pill.deprecated { background: var(--alex-status-deprecated-soft); color: var(--alex-status-deprecated); }
     .pill.kind-playbook { background: var(--alex-kind-playbook-soft); color: var(--alex-kind-playbook); font-family: var(--alex-font-mono); }
     .pill.kind-learning { background: var(--alex-kind-learning-soft); color: var(--alex-kind-learning); font-family: var(--alex-font-mono); }
+    .pill.kind-app_context { background: var(--alex-kind-reference-soft); color: var(--alex-kind-reference); font-family: var(--alex-font-mono); }
     .pill.kind-reference { background: var(--alex-kind-reference-soft); color: var(--alex-kind-reference); font-family: var(--alex-font-mono); }
     .pill.kind-faq { background: var(--alex-kind-faq-soft); color: var(--alex-kind-faq); font-family: var(--alex-font-mono); }
+
+    .element-picker {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .element-card {
+      background: var(--shell-bg);
+      border: 1px solid var(--shell-border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--shell-fg);
+      font-family: var(--alex-font-sans);
+      transition: all 0.14s ease;
+    }
+    .element-card:hover { border-color: var(--shell-border-bright); background: var(--shell-surface-2); }
+    .element-card.active {
+      border-color: var(--shell-primary);
+      background: rgba(0, 166, 226, 0.12);
+    }
+    .element-card strong { display: block; font-size: 13px; margin-bottom: 3px; }
+    .element-card small { display: block; font-size: 11px; color: var(--shell-muted); line-height: 1.35; }
 
     .wikilink-chip {
       font-family: var(--alex-font-mono);
@@ -652,7 +678,7 @@ UI_HTML = """<!DOCTYPE html>
           <div class="sidebar-section">
             <div class="section-label-row">
               <span class="section-label">Knowledge Bases</span>
-              <button class="link-btn" onclick="showView('obsidian')">+ Conectar</button>
+              <button class="link-btn" onclick="openCreateElement('knowledge_base')">+ Nova</button>
             </div>
             <div id="kb-list"></div>
           </div>
@@ -683,9 +709,10 @@ UI_HTML = """<!DOCTYPE html>
               <div class="chip-group" id="type-chips">
                 <button class="filter-chip active" onclick="setTypeFilter('', this)">Todos</button>
                 <button class="filter-chip" onclick="setTypeFilter('playbook', this)">Playbooks</button>
-                <button class="filter-chip" onclick="setTypeFilter('learning', this)">Learnings</button>
-                <button class="filter-chip" onclick="setTypeFilter('reference', this)">Contexto / Obsidian</button>
+                <button class="filter-chip" onclick="setTypeFilter('learning', this)">Notas de Aprendizado</button>
+                <button class="filter-chip" onclick="setTypeFilter('app_context', this)">Contextos de Aplicações</button>
                 <button class="filter-chip" onclick="setTypeFilter('faq', this)">FAQs</button>
+                <button class="filter-chip" onclick="setTypeFilter('reference', this)">Obsidian / Ref</button>
               </div>
             </div>
 
@@ -769,31 +796,88 @@ UI_HTML = """<!DOCTYPE html>
             </div>
           </section>
 
-          <!-- VIEW: CREATE -->
+          <!-- VIEW: CREATE (5 Creatable Elements) -->
           <section id="view-create" class="hidden">
             <div class="page-head">
               <div>
-                <span class="eyebrow">Captura Obsidian-Native · Secret Scanner Ativo</span>
-                <h1>Novo Registro de Conhecimento</h1>
-                <p>Salvo em Markdown com YAML frontmatter, validação de duplicatas e bloqueio automático de credenciais.</p>
+                <span class="eyebrow">Criação Estruturada · Secret Scanner Ativo</span>
+                <h1>Criar Novo Elemento</h1>
+                <p>Escolha um dos 5 elementos da Alexandria: Playbook, Base de Conhecimento, Nota de Aprendizado, Contexto de Aplicação ou FAQ.</p>
               </div>
             </div>
-            <div class="panel" style="max-width:760px;">
+
+            <div class="element-picker" id="element-picker">
+              <button class="element-card active" data-el="playbook" onclick="selectCreateElement('playbook')">
+                <strong>Playbook</strong>
+                <small>Procedimentos vivos, checklists e runbooks</small>
+              </button>
+              <button class="element-card" data-el="knowledge_base" onclick="selectCreateElement('knowledge_base')">
+                <strong>Base de Conhecimento</strong>
+                <small>Novo repositório temático montável em projetos</small>
+              </button>
+              <button class="element-card" data-el="learning" onclick="selectCreateElement('learning')">
+                <strong>Nota de Aprendizado</strong>
+                <small>ADRs, bugfixes, padrões, antipadrões e gotchas</small>
+              </button>
+              <button class="element-card" data-el="app_context" onclick="selectCreateElement('app_context')">
+                <strong>Contexto de Aplicação</strong>
+                <small>Arquitetura, domínio, stack e regras para IAs</small>
+              </button>
+              <button class="element-card" data-el="faq" onclick="selectCreateElement('faq')">
+                <strong>FAQ</strong>
+                <small>Dúvidas do usuário e respostas canônicas</small>
+              </button>
+            </div>
+
+            <!-- Form A: Base de Conhecimento -->
+            <div id="create-kb-form" class="panel hidden" style="max-width:780px;">
+              <span class="eyebrow">Nova Base de Conhecimento (kb://...)</span>
+              <h3 style="margin:4px 0 12px;">Criar Base de Conhecimento</h3>
               <div class="row">
-                <div class="form-group" style="flex:1;"><label>Knowledge Base</label><select id="new-kb" class="field"></select></div>
+                <div class="form-group" style="flex:1;"><label>Nome da Base</label><input id="new-kb-name" class="field" placeholder="Ex.: Contexto Pagamentos" oninput="autoFillKbSlug()" /></div>
+                <div class="form-group" style="flex:1;"><label>Slug (kb://...)</label><input id="new-kb-slug" class="field mono" placeholder="contexto-pagamentos" /></div>
+              </div>
+              <div class="row">
                 <div class="form-group" style="flex:1;">
-                  <label>Tipo</label>
-                  <select id="new-type" class="field">
-                    <option value="learning">learning — Aprendizado / ADR / Bugfix</option>
-                    <option value="playbook">playbook — Procedimento / Checklist</option>
-                    <option value="faq">faq — Dúvida do Usuário (Q&amp;A)</option>
-                    <option value="reference">reference — Contexto / Second Brain</option>
+                  <label>Categoria Principal</label>
+                  <select id="new-kb-kind" class="field">
+                    <option value="mixed">Mista (Todos os tipos)</option>
+                    <option value="playbooks">Playbooks</option>
+                    <option value="learnings">Notas de Aprendizado</option>
+                    <option value="context">Contextos de Aplicações</option>
+                    <option value="faq">FAQs</option>
+                  </select>
+                </div>
+                <div class="form-group" style="flex:1;"><label>Descrição</label><input id="new-kb-desc" class="field" placeholder="Para que serve esta Base de Conhecimento?" /></div>
+              </div>
+              <button class="btn-primary" onclick="createKnowledgeBase()">Criar Base de Conhecimento</button>
+              <div id="create-kb-feedback"></div>
+            </div>
+
+            <!-- Form B: Documento (Playbook, Nota de Aprendizado, Contexto de Aplicação, FAQ) -->
+            <div id="create-doc-form" class="panel" style="max-width:780px;">
+              <input type="hidden" id="new-type" value="playbook" />
+              <div class="row">
+                <div class="form-group" style="flex:1;"><label>Base de Conhecimento (Destino)</label><select id="new-kb" class="field"></select></div>
+                <div id="wrap-new-project" class="form-group hidden" style="flex:1;"><label>Aplicação / Projeto (opcional)</label><input id="new-project" class="field mono" placeholder="ex: ultron, minerva, checkout-api" /></div>
+                <div id="wrap-new-subtype" class="form-group hidden" style="flex:1;">
+                  <label>Subtipo de Aprendizado</label>
+                  <select id="new-subtype" class="field">
+                    <option value="pattern">pattern (Padrão)</option>
+                    <option value="decision">decision (ADR / Decisão)</option>
+                    <option value="bugfix">bugfix (Bug Resolvido)</option>
+                    <option value="antipattern">antipattern (Antipadrão)</option>
+                    <option value="gotcha">gotcha (Pegadinha / Alerta)</option>
                   </select>
                 </div>
               </div>
-              <div class="form-group"><label>Título ou Pergunta Principal</label><input id="new-title" class="field" placeholder="Ex.: Como evitar lock de SQLite no Windows" /></div>
-              <div class="form-group"><label>Tags (separadas por vírgula)</label><input id="new-tags" class="field mono" placeholder="sqlite, windows, python, mcp" /></div>
-              <div class="form-group"><label>Conteúdo Markdown (aceita [[wikilinks]] e #tags)</label><textarea id="new-body" class="field" placeholder="Descreva contexto, passos ou solução..."></textarea></div>
+              <div class="form-group"><label id="label-new-title">Título do Playbook</label><input id="new-title" class="field" placeholder="Ex.: Playbook de Deploy Zero-Downtime" /></div>
+              <div id="wrap-new-questions" class="form-group hidden">
+                <label>Variações comuns da pergunta (uma por linha, opcional)</label>
+                <textarea id="new-questions" class="field" style="min-height:70px;" placeholder="como sincronizar obsidian&#10;integrar vault do obsidian"></textarea>
+              </div>
+              <div class="form-group"><label>Tags / Stack (separadas por vírgula)</label><input id="new-tags" class="field mono" placeholder="arquitetura, python, mcp, deploy" /></div>
+              <div class="form-group"><label>Conteúdo Markdown (aceita [[wikilinks]] e #tags)</label><textarea id="new-body" class="field" placeholder="Descreva contexto, passos, regras de negócio ou solução..."></textarea></div>
               <div class="row">
                 <button class="btn-primary" onclick="createDoc(false)">Salvar como Draft</button>
                 <button id="force-save-btn" class="btn-ghost hidden" onclick="createDoc(true)">Salvar mesmo assim</button>
@@ -968,10 +1052,72 @@ UI_HTML = """<!DOCTYPE html>
       runSearch();
     }
 
-    function prefillFaqFromGap(query) {
+    function openCreateElement(el) {
       showView("create");
-      document.getElementById("new-kb").value = "faqs";
-      document.getElementById("new-type").value = "faq";
+      selectCreateElement(el);
+    }
+
+    function selectCreateElement(el) {
+      document.querySelectorAll("#element-picker .element-card").forEach(c => {
+        c.classList.toggle("active", c.getAttribute("data-el") === el);
+      });
+      const isKb = el === "knowledge_base";
+      document.getElementById("create-kb-form").classList.toggle("hidden", !isKb);
+      document.getElementById("create-doc-form").classList.toggle("hidden", isKb);
+      if (isKb) return;
+
+      document.getElementById("new-type").value = el;
+      document.getElementById("wrap-new-project").classList.toggle("hidden", el !== "app_context" && el !== "learning");
+      document.getElementById("wrap-new-subtype").classList.toggle("hidden", el !== "learning");
+      document.getElementById("wrap-new-questions").classList.toggle("hidden", el !== "faq");
+
+      const defaults = {
+        playbook: { kb: "playbooks", label: "Título do Playbook", ph: "Ex.: Playbook de Deploy Zero-Downtime" },
+        learning: { kb: "learnings", label: "Título da Nota de Aprendizado", ph: "Ex.: Fechar conexões SQLite no Windows" },
+        app_context: { kb: "context", label: "Título do Contexto de Aplicação", ph: "Ex.: Arquitetura e Regras de Negócio — Checkout API" },
+        faq: { kb: "faqs", label: "Pergunta Principal (FAQ)", ph: "Ex.: Como conectar meu Vault do Obsidian?" },
+      };
+      const cfg = defaults[el] || defaults.playbook;
+      const kbSel = document.getElementById("new-kb");
+      if ([...kbSel.options].some(o => o.value === cfg.kb)) kbSel.value = cfg.kb;
+      document.getElementById("label-new-title").textContent = cfg.label;
+      document.getElementById("new-title").placeholder = cfg.ph;
+    }
+
+    function autoFillKbSlug() {
+      const name = document.getElementById("new-kb-name").value;
+      document.getElementById("new-kb-slug").value = slugifyClient(name);
+    }
+
+    async function createKnowledgeBase() {
+      const fb = document.getElementById("create-kb-feedback");
+      const name = document.getElementById("new-kb-name").value.trim();
+      const slug = document.getElementById("new-kb-slug").value.trim().toLowerCase();
+      const kind = document.getElementById("new-kb-kind").value;
+      const description = document.getElementById("new-kb-desc").value.trim();
+      if (!name || !slug) {
+        fb.innerHTML = `<div class="alert err">Informe o nome e o slug da Base de Conhecimento.</div>`;
+        return;
+      }
+      const res = await fetch("/api/kbs", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ slug, name, kind, description, readOnly: false })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        fb.innerHTML = `<div class="alert err">${escapeHtml(data.error || "Erro ao criar Base de Conhecimento")}</div>`;
+        return;
+      }
+      fb.innerHTML = `<div class="alert ok">✓ Base de Conhecimento <code>kb://${escapeHtml(slug)}</code> criada e disponível na barra lateral!</div>`;
+      document.getElementById("new-kb-name").value = "";
+      document.getElementById("new-kb-slug").value = "";
+      document.getElementById("new-kb-desc").value = "";
+      await loadKbs();
+    }
+
+    function prefillFaqFromGap(query) {
+      openCreateElement("faq");
       document.getElementById("new-title").value = query;
       document.getElementById("new-body").focus();
     }
@@ -1120,9 +1266,14 @@ UI_HTML = """<!DOCTYPE html>
     async function createDoc(force = false) {
       const fb = document.getElementById("create-feedback");
       const forceBtn = document.getElementById("force-save-btn");
+      const docType = document.getElementById("new-type").value;
+      const questionsRaw = document.getElementById("new-questions").value.split("\\n").map(s => s.trim()).filter(Boolean);
       const payload = {
         kb: document.getElementById("new-kb").value,
-        type: document.getElementById("new-type").value,
+        type: docType,
+        subtype: docType === "learning" ? document.getElementById("new-subtype").value : undefined,
+        project: (docType === "app_context" || docType === "learning") ? (document.getElementById("new-project").value.trim() || undefined) : undefined,
+        questions: docType === "faq" ? questionsRaw : undefined,
         title: document.getElementById("new-title").value.trim(),
         body: document.getElementById("new-body").value.trim(),
         tags: document.getElementById("new-tags").value.split(",").map(s => s.trim()).filter(Boolean),
