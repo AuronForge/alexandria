@@ -309,6 +309,40 @@ class LocalKnowledgeStore(KnowledgeStore):
         self._save_config(config)
         return project
 
+    def create_project_space(
+        self,
+        project_id: str,
+        name: str,
+        *,
+        description: str = "",
+        stack: list[str] | None = None,
+        extra_kbs: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Create a dedicated Project Space with its own KB in knowledge-bases/projects/<id>."""
+        pid = slugify(project_id)
+        kb = self.register_kb(
+            KnowledgeBase(
+                slug=pid,
+                name=f"Espaço · {name.strip() or pid}",
+                path=f"knowledge-bases/projects/{pid}",
+                kind=KnowledgeBaseKind.CONTEXT.value,
+                description=description.strip() or f"Base de conhecimento dedicada ao projeto {name.strip() or pid}.",
+                scope=Scope.PROJECT.value,
+                read_only=False,
+                tags=list(stack or []),
+            )
+        )
+        mounted = list(dict.fromkeys([pid, "playbooks", "learnings", *(extra_kbs or [])]))
+        project = self.mount_project(
+            ProjectConfig(
+                id=pid,
+                name=name.strip() or pid,
+                mounted_kbs=mounted,
+                stack=list(stack or []),
+            )
+        )
+        return {"project": project.to_dict(), "knowledgeBase": kb.to_dict()}
+
     def _index_document(self, conn: sqlite3.Connection, doc: KnowledgeDocument) -> None:
         conn.execute(
             """

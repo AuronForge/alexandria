@@ -788,6 +788,14 @@ UI_HTML = """<!DOCTYPE html>
 
           <div class="sidebar-section">
             <div class="section-label-row">
+              <span class="section-label">Espaços de Projetos</span>
+              <button class="link-btn" onclick="openProjectSpaceModal()">+ Novo</button>
+            </div>
+            <div id="projects-list"></div>
+          </div>
+
+          <div class="sidebar-section">
+            <div class="section-label-row">
               <span class="section-label">Bases de Conhecimento</span>
               <button class="link-btn" onclick="openCreateElement('knowledge_base')">+ Nova</button>
             </div>
@@ -1104,10 +1112,35 @@ UI_HTML = """<!DOCTYPE html>
     </div>
   </div>
 
+  <!-- MODAL: NOVO ESPAÇO DE PROJETO -->
+  <div id="project-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeProjectSpaceModal()">
+    <div class="panel" style="width:100%;max-width:560px;margin:0;">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+        <div>
+          <span class="eyebrow">Project Space · KB Dedicada Automática</span>
+          <h3 style="margin-top:2px;">Novo Espaço de Projeto</h3>
+        </div>
+        <button class="btn-ghost" onclick="closeProjectSpaceModal()">Fechar</button>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group"><label>Nome do Projeto</label><input id="proj-name" class="field" placeholder="Ex.: Checkout API" oninput="document.getElementById('proj-id').value=slugifyClient(this.value)" /></div>
+        <div class="form-group"><label>ID / Slug do Espaço</label><input id="proj-id" class="field mono" placeholder="checkout-api" /></div>
+      </div>
+      <div class="form-group"><label>Stack / Tecnologias (vírgula)</label><input id="proj-stack" class="field mono" placeholder="python, nextjs, postgres" /></div>
+      <div class="form-group"><label>Descrição</label><input id="proj-desc" class="field" placeholder="Base de conhecimento e contextos da aplicação..." /></div>
+      <div class="row">
+        <button class="btn-primary" onclick="createProjectSpace()">Criar Espaço + KB</button>
+        <button class="btn-ghost" onclick="closeProjectSpaceModal()">Cancelar</button>
+      </div>
+      <div id="proj-feedback"></div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
 
   <script>
     let selectedKb = "";
+    let selectedProject = "";
     let selectedType = "";
     let currentCreateElement = "playbook";
 
@@ -1135,6 +1168,7 @@ UI_HTML = """<!DOCTYPE html>
         document.getElementById("search-q").focus();
       } else if (e.key === "Escape") {
         closeEditModal();
+        closeProjectSpaceModal();
       }
     });
 
@@ -1184,10 +1218,70 @@ UI_HTML = """<!DOCTYPE html>
 
     function selectKb(slug) {
       selectedKb = slug;
+      selectedProject = "";
       document.getElementById("explore-heading").textContent = slug ? ("kb://" + slug) : "Biblioteca de Conhecimento";
       showView("explore");
       loadKbs();
+      loadProjects();
       runSearch();
+    }
+
+    async function loadProjects() {
+      const res = await fetch("/api/projects");
+      const projects = (await res.json()).projects || [];
+      const container = document.getElementById("projects-list");
+      container.innerHTML = projects.length
+        ? projects.map(p => `
+            <button class="nav-item ${selectedProject === p.id ? "active" : ""}" onclick="selectProject('${escapeHtml(p.id)}', '${escapeHtml(p.name).replace(/'/g, "\\'")}')">
+              <span class="nav-item-left"><span class="kb-dot context"></span><span>${escapeHtml(p.name)}</span></span>
+            </button>
+          `).join("")
+        : `<div style="padding:4px 10px;font-size:11.5px;color:var(--shell-muted);">Nenhum espaço ainda</div>`;
+    }
+
+    function selectProject(projectId, projectName) {
+      selectedProject = projectId;
+      selectedKb = "";
+      document.getElementById("explore-heading").textContent = "Espaço · " + (projectName || projectId);
+      showView("explore");
+      loadKbs();
+      loadProjects();
+      runSearch();
+    }
+
+    function openProjectSpaceModal() {
+      document.getElementById("proj-feedback").innerHTML = "";
+      document.getElementById("project-modal").classList.remove("hidden");
+    }
+    function closeProjectSpaceModal() {
+      document.getElementById("project-modal").classList.add("hidden");
+    }
+    async function createProjectSpace() {
+      const fb = document.getElementById("proj-feedback");
+      const name = document.getElementById("proj-name").value.trim();
+      const project = document.getElementById("proj-id").value.trim().toLowerCase();
+      const stack = document.getElementById("proj-stack").value.split(",").map(s => s.trim()).filter(Boolean);
+      const description = document.getElementById("proj-desc").value.trim();
+      if (!name || !project) {
+        fb.innerHTML = `<div class="alert err">Informe o nome e o ID do Espaço de Projeto.</div>`;
+        return;
+      }
+      const res = await fetch("/api/projects", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ project, name, stack, description })
+      });
+      const data = await res.json();
+      if (!res.ok) { fb.innerHTML = `<div class="alert err">${escapeHtml(data.error)}</div>`; return; }
+      closeProjectSpaceModal();
+      document.getElementById("proj-name").value = "";
+      document.getElementById("proj-id").value = "";
+      document.getElementById("proj-stack").value = "";
+      document.getElementById("proj-desc").value = "";
+      showToast("Espaço " + name + " criado com kb://" + project);
+      await loadKbs();
+      await loadProjects();
+      selectProject(project, name);
     }
 
     function searchByWikilink(title) {
@@ -1303,7 +1397,7 @@ UI_HTML = """<!DOCTYPE html>
 
     async function runSearch() {
       const q = document.getElementById("search-q").value;
-      const params = new URLSearchParams({ q, kb: selectedKb, type: selectedType, detail: "full" });
+      const params = new URLSearchParams({ q, kb: selectedKb, project: selectedProject, type: selectedType, detail: "full" });
       const res = await fetch("/api/search?" + params.toString());
       const data = await res.json();
       const countEl = document.getElementById("results-count");
@@ -1736,7 +1830,7 @@ UI_HTML = """<!DOCTYPE html>
       return String(str).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     }
 
-    loadKbs().then(() => { runSearch(); loadInbox(); updateCreatePreview(); });
+    Promise.all([loadKbs(), loadProjects()]).then(() => { runSearch(); loadInbox(); updateCreatePreview(); });
   </script>
 </body>
 </html>

@@ -175,6 +175,34 @@ class AlexandriaMCPServer:
                 },
             },
             {
+                "name": "list_projects",
+                "description": "Lista todos os Espaços de Projetos configurados na Alexandria e suas Knowledge Bases montadas.",
+                "inputSchema": {"type": "object", "properties": {}},
+            },
+            {
+                "name": "create_project_space",
+                "description": "Cria um Espaço de Projeto na Alexandria com uma Base de Conhecimento dedicada (kb://<project>) já montada para guardar contextos, aprendizados e FAQs daquele projeto.",
+                "inputSchema": {
+                    "type": "object",
+                    "required": ["project", "name"],
+                    "properties": {
+                        "project": {"type": "string", "description": "ID kebab-case do projeto (ex: checkout-api)."},
+                        "name": {"type": "string", "description": "Nome legível do projeto."},
+                        "description": {"type": "string", "description": "Descrição opcional do projeto."},
+                        "stack": {
+                            "type": "array",
+                            "items": {"type": "string"},
+                            "description": "Tecnologias/stack do projeto (ex: ['python', 'nextjs', 'postgres']).",
+                        },
+                        "extra_kbs": {
+                            "type": "array",
+                            "items": {"type": "string"},
+                            "description": "Slugs extras de KBs para montar neste espaço.",
+                        },
+                    },
+                },
+            },
+            {
                 "name": "create_knowledge_base",
                 "description": "Cria uma nova Base de Conhecimento (Knowledge Base) na Alexandria.",
                 "inputSchema": {
@@ -374,6 +402,23 @@ class AlexandriaMCPServer:
             )
             saved = self.store.save_document(doc)
             result = {"saved": saved.to_dict(summary_only=True)}
+        elif name == "list_projects":
+            projects = self.store.list_projects()
+            if token:
+                projects = [
+                    p for p in projects if any(token.allows_kb(kb_slug) for kb_slug in p.mounted_kbs)
+                ]
+            result = {"projects": [p.to_dict() for p in projects]}
+        elif name == "create_project_space":
+            if token and not token.allows_write():
+                raise PermissionError(f"Token '{token.name}' possui apenas permissão de leitura.")
+            result = self.store.create_project_space(
+                args["project"],
+                args["name"],
+                description=str(args.get("description", "")),
+                stack=list(args.get("stack", [])),
+                extra_kbs=list(args.get("extra_kbs", [])),
+            )
         elif name == "create_knowledge_base":
             if token and not token.allows_write():
                 raise PermissionError(f"Token '{token.name}' possui apenas permissão de leitura.")

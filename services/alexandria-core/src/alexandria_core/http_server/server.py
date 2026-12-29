@@ -163,6 +163,10 @@ def create_server(
                 self._send_json(HTTPStatus.OK, {"knowledgeBases": [kb.to_dict() for kb in store.list_kbs()]})
                 return
 
+            if parsed.path == "/api/projects":
+                self._send_json(HTTPStatus.OK, {"projects": [p.to_dict() for p in store.list_projects()]})
+                return
+
             if parsed.path == "/api/drafts":
                 self._send_json(HTTPStatus.OK, {"drafts": store.list_drafts()})
                 return
@@ -299,6 +303,22 @@ def create_server(
                 slug = str(body.get("slug", "")).strip()
                 removed = store.remove_kb(slug)
                 self._send_json(HTTPStatus.OK, {"disconnected": removed, "slug": slug})
+                return
+
+            if parsed.path == "/api/projects":
+                proj_id = str(body.get("project", "")).strip()
+                name = str(body.get("name", "")).strip()
+                if not proj_id or not name:
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Informe o ID e o nome do Espaço de Projeto."})
+                    return
+                created = store.create_project_space(
+                    proj_id,
+                    name,
+                    description=str(body.get("description", "")),
+                    stack=list(body.get("stack", [])),
+                    extra_kbs=list(body.get("extraKbs", [])),
+                )
+                self._send_json(HTTPStatus.CREATED, created)
                 return
 
             if parsed.path == "/api/kbs":

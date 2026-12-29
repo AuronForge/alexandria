@@ -463,6 +463,64 @@ class TestAlexandriaCoreAndMCP(unittest.TestCase):
         self.assertEqual(len(briefing["appContexts"]), 1)
         self.assertEqual(briefing["appContexts"][0]["title"], "Contexto Checkout API")
 
+    def test_project_space_creation_and_claude_cli_workflow(self) -> None:
+        # Simulate Claude CLI creating a dedicated Project Space + saving project KB inside it
+        space_res = self.mcp.handle_request(
+            {
+                "jsonrpc": "2.0",
+                "id": 50,
+                "method": "tools/call",
+                "params": {
+                    "name": "create_project_space",
+                    "arguments": {
+                        "project": "meu-crm",
+                        "name": "Meu CRM",
+                        "stack": ["python", "nextjs"],
+                        "description": "Espaço dedicado ao CRM interno.",
+                    },
+                },
+            }
+        )
+        space = json.loads(space_res["result"]["content"][0]["text"])
+        self.assertEqual(space["project"]["id"], "meu-crm")
+        self.assertEqual(space["knowledgeBase"]["slug"], "meu-crm")
+        self.assertIn("meu-crm", space["project"]["mountedKbs"])
+
+        # Save app context inside the new project space KB
+        self.mcp.handle_request(
+            {
+                "jsonrpc": "2.0",
+                "id": 51,
+                "method": "tools/call",
+                "params": {
+                    "name": "record_app_context",
+                    "arguments": {
+                        "title": "Arquitetura Meu CRM",
+                        "body": "API FastAPI + Next.js App Router + eventos de funil de vendas.",
+                        "project": "meu-crm",
+                        "kb": "meu-crm",
+                        "tags": ["crm", "arquitetura"],
+                    },
+                },
+            }
+        )
+
+        # list_projects shows the new project space
+        list_res = self.mcp.handle_request(
+            {
+                "jsonrpc": "2.0",
+                "id": 52,
+                "method": "tools/call",
+                "params": {"name": "list_projects", "arguments": {}},
+            }
+        )
+        projects = json.loads(list_res["result"]["content"][0]["text"])["projects"]
+        self.assertTrue(any(p["id"] == "meu-crm" for p in projects))
+
+        # Briefing for meu-crm returns the saved context
+        briefing = self.store.get_project_briefing("meu-crm")
+        self.assertTrue(any(d["title"] == "Arquitetura Meu CRM" for d in briefing["appContexts"]))
+
 
 if __name__ == "__main__":
     unittest.main()
