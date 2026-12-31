@@ -17,11 +17,11 @@ Este guia cobre todas as formas de operar a **Alexandria**: Interface Web, Integ
 python services/alexandria-core/run_http.py \
   --workspace ./meu-segundo-cerebro \
   --host 127.0.0.1 \
-  --port 8787 \
+  --port 4303 \
   --seed-demo
 ```
 
-Acesse **http://127.0.0.1:8787**. Use `--require-auth` se quiser exigir `Authorization: Bearer <token>` em todas as chamadas `POST /mcp`.
+Acesse **http://127.0.0.1:4303**. Use `--require-auth` se quiser exigir `Authorization: Bearer <token>` em todas as chamadas `POST /mcp`.
 
 ### Abas da Web UI
 1. **Explorar:** filtre por Knowledge Base ou tipo (`playbook`, `learning`, `reference`, `faq`), busque termos, navegue por `[[wikilinks]]` e **Backlinks**, edite documentos, envie feedback (`👍 Útil`, `⚠ Desatualizado`, `✕ Falhou`), promova aprendizados para Playbook (`→ Playbook`) ou gerencie status (`Validar`, `Tornar Canônico`, `Depreciar` com motivo e `superseded_by`).
@@ -36,7 +36,7 @@ Acesse **http://127.0.0.1:8787**. Use `--require-auth` se quiser exigir `Authori
 ## 3. Conectando seu Vault do Obsidian
 
 ### Pela Web UI (Recomendado)
-1. Abra a aba **Obsidian** em http://127.0.0.1:8787.
+1. Abra a aba **Obsidian** em http://127.0.0.1:4303.
 2. Clique em **Selecionar** em um dos Vaults detectados automaticamente (ou informe o caminho manual da pasta) e clique em **Inspecionar Pasta**.
 3. Escolha o modo:
    - **Somente Leitura:** ideal para indexar seu Second Brain sem que nenhuma IA modifique seus arquivos.
@@ -83,7 +83,7 @@ Adicione ao seu `mcp_config.json`:
      --kbs playbooks,faqs \
      --permissions read
    ```
-2. Envie requisições JSON-RPC 2.0 para `POST http://127.0.0.1:8787/mcp` com o header:
+2. Envie requisições JSON-RPC 2.0 para `POST http://127.0.0.1:4303/mcp` com o header:
    ```http
    Authorization: Bearer alx_...
    Content-Type: application/json

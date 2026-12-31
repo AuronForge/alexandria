@@ -102,7 +102,7 @@ def seed_demo_content(store: LocalKnowledgeStore) -> None:
 def create_server(
     store: LocalKnowledgeStore,
     host: str = "127.0.0.1",
-    port: int = 8787,
+    port: int = 4303,
     require_auth: bool = False,
 ) -> ThreadingHTTPServer:
     mcp_server = AlexandriaMCPServer(store)

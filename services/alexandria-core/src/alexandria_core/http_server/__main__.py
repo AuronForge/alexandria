@@ -15,7 +15,7 @@ def main() -> None:
         help="Workspace directory",
     )
     parser.add_argument("--host", default="127.0.0.1")
-    parser.add_argument("--port", type=int, default=8787)
+    parser.add_argument("--port", type=int, default=4303)
     parser.add_argument("--seed-demo", action="store_true", help="Seed sample Playbook, Learning, Context and FAQ")
     parser.add_argument("--require-auth", action="store_true", help="Require Bearer token on POST /mcp")
     args = parser.parse_args()
