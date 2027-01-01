@@ -417,6 +417,110 @@ class TestAlexandriaCoreAndMCP(unittest.TestCase):
         self.assertGreaterEqual(imp["filesImported"], 2)
         self.assertIsNotNone(store2.get_document("playbooks/visivel"))
 
+    def test_all_five_creatable_elements_via_store_and_mcp(self) -> None:
+        # 1. Base de Conhecimento via MCP
+        kb_res = self.mcp.handle_request(
+            {
+                "jsonrpc": "2.0",
+                "id": 40,
+                "method": "tools/call",
+                "params": {
+                    "name": "create_knowledge_base",
+                    "arguments": {
+                        "slug": "kb-pagamentos",
+                        "name": "Base de Conhecimento Pagamentos",
+                        "kind": "context",
+                    },
+                },
+            }
+        )
+        kb_payload = json.loads(kb_res["result"]["content"][0]["text"])
+        self.assertEqual(kb_payload["knowledgeBase"]["slug"], "kb-pagamentos")
+
+        # 2. Contexto de Aplicação via MCP
+        ctx_res = self.mcp.handle_request(
+            {
+                "jsonrpc": "2.0",
+                "id": 41,
+                "method": "tools/call",
+                "params": {
+                    "name": "record_app_context",
+                    "arguments": {
+                        "title": "Contexto Checkout API",
+                        "body": "Serviço de pagamentos usando idempotency keys e webhooks Stripe.",
+                        "project": "checkout-api",
+                        "kb": "kb-pagamentos",
+                        "tags": ["pagamentos", "stripe"],
+                    },
+                },
+            }
+        )
+        ctx_saved = json.loads(ctx_res["result"]["content"][0]["text"])["saved"]
+        self.assertEqual(ctx_saved["type"], DocumentType.APP_CONTEXT.value)
+
+        # Briefing returns appContexts
+        briefing = self.store.get_project_briefing("checkout-api")
+        self.assertEqual(len(briefing["appContexts"]), 1)
+        self.assertEqual(briefing["appContexts"][0]["title"], "Contexto Checkout API")
+
+    def test_project_space_creation_and_claude_cli_workflow(self) -> None:
+        # Simulate Claude CLI creating a dedicated Project Space + saving project KB inside it
+        space_res = self.mcp.handle_request(
+            {
+                "jsonrpc": "2.0",
+                "id": 50,
+                "method": "tools/call",
+                "params": {
+                    "name": "create_project_space",
+                    "arguments": {
+                        "project": "meu-crm",
+                        "name": "Meu CRM",
+                        "stack": ["python", "nextjs"],
+                        "description": "Espaço dedicado ao CRM interno.",
+                    },
+                },
+            }
+        )
+        space = json.loads(space_res["result"]["content"][0]["text"])
+        self.assertEqual(space["project"]["id"], "meu-crm")
+        self.assertEqual(space["knowledgeBase"]["slug"], "meu-crm")
+        self.assertIn("meu-crm", space["project"]["mountedKbs"])
+
+        # Save app context inside the new project space KB
+        self.mcp.handle_request(
+            {
+                "jsonrpc": "2.0",
+                "id": 51,
+                "method": "tools/call",
+                "params": {
+                    "name": "record_app_context",
+                    "arguments": {
+                        "title": "Arquitetura Meu CRM",
+                        "body": "API FastAPI + Next.js App Router + eventos de funil de vendas.",
+                        "project": "meu-crm",
+                        "kb": "meu-crm",
+                        "tags": ["crm", "arquitetura"],
+                    },
+                },
+            }
+        )
+
+        # list_projects shows the new project space
+        list_res = self.mcp.handle_request(
+            {
+                "jsonrpc": "2.0",
+                "id": 52,
+                "method": "tools/call",
+                "params": {"name": "list_projects", "arguments": {}},
+            }
+        )
+        projects = json.loads(list_res["result"]["content"][0]["text"])["projects"]
+        self.assertTrue(any(p["id"] == "meu-crm" for p in projects))
+
+        # Briefing for meu-crm returns the saved context
+        briefing = self.store.get_project_briefing("meu-crm")
+        self.assertTrue(any(d["title"] == "Arquitetura Meu CRM" for d in briefing["appContexts"]))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -9,6 +9,7 @@ from typing import Any
 class DocumentType(str, Enum):
     PLAYBOOK = "playbook"
     LEARNING = "learning"
+    APP_CONTEXT = "app_context"
     REFERENCE = "reference"
     FAQ = "faq"
 

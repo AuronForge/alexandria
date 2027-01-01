@@ -46,7 +46,7 @@ DEFAULT_KB_TYPE_MAP = {
     KnowledgeBaseKind.LEARNINGS.value: DocumentType.LEARNING.value,
     KnowledgeBaseKind.FAQ.value: DocumentType.FAQ.value,
     KnowledgeBaseKind.OBSIDIAN.value: DocumentType.REFERENCE.value,
-    KnowledgeBaseKind.CONTEXT.value: DocumentType.REFERENCE.value,
+    KnowledgeBaseKind.CONTEXT.value: DocumentType.APP_CONTEXT.value,
     KnowledgeBaseKind.MIXED.value: DocumentType.REFERENCE.value,
 }
 
@@ -191,17 +191,17 @@ class LocalKnowledgeStore(KnowledgeStore):
             ),
             KnowledgeBase(
                 slug="learnings",
-                name="Memória de Aprendizados",
+                name="Notas de Aprendizado",
                 path="knowledge-bases/learnings",
                 kind=KnowledgeBaseKind.LEARNINGS.value,
                 description="ADRs, bugs resolvidos, padrões, antipadrões e gotchas.",
             ),
             KnowledgeBase(
                 slug="context",
-                name="Bases de Contexto para IAs",
+                name="Contextos de Aplicações",
                 path="knowledge-bases/context",
                 kind=KnowledgeBaseKind.CONTEXT.value,
-                description="Documentos de referência, glossários e regras de negócio.",
+                description="Arquitetura, regras de negócio, integrações e contextos de aplicações para IAs.",
             ),
             KnowledgeBase(
                 slug="faqs",
@@ -308,6 +308,40 @@ class LocalKnowledgeStore(KnowledgeStore):
         config["projects"] = projects
         self._save_config(config)
         return project
+
+    def create_project_space(
+        self,
+        project_id: str,
+        name: str,
+        *,
+        description: str = "",
+        stack: list[str] | None = None,
+        extra_kbs: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Create a dedicated Project Space with its own KB in knowledge-bases/projects/<id>."""
+        pid = slugify(project_id)
+        kb = self.register_kb(
+            KnowledgeBase(
+                slug=pid,
+                name=f"Espaço · {name.strip() or pid}",
+                path=f"knowledge-bases/projects/{pid}",
+                kind=KnowledgeBaseKind.CONTEXT.value,
+                description=description.strip() or f"Base de conhecimento dedicada ao projeto {name.strip() or pid}.",
+                scope=Scope.PROJECT.value,
+                read_only=False,
+                tags=list(stack or []),
+            )
+        )
+        mounted = list(dict.fromkeys([pid, "playbooks", "learnings", *(extra_kbs or [])]))
+        project = self.mount_project(
+            ProjectConfig(
+                id=pid,
+                name=name.strip() or pid,
+                mounted_kbs=mounted,
+                stack=list(stack or []),
+            )
+        )
+        return {"project": project.to_dict(), "knowledgeBase": kb.to_dict()}
 
     def _index_document(self, conn: sqlite3.Connection, doc: KnowledgeDocument) -> None:
         conn.execute(
@@ -982,6 +1016,7 @@ class LocalKnowledgeStore(KnowledgeStore):
             "totalItems": len(selected),
             "playbooks": [d.to_dict(summary_only=True) for d in selected if d.type == DocumentType.PLAYBOOK.value],
             "learnings": [d.to_dict(summary_only=True) for d in selected if d.type == DocumentType.LEARNING.value],
+            "appContexts": [d.to_dict(summary_only=True) for d in selected if d.type == DocumentType.APP_CONTEXT.value],
             "references": [d.to_dict(summary_only=True) for d in selected if d.type == DocumentType.REFERENCE.value],
             "faqs": [d.to_dict(summary_only=True) for d in selected if d.type == DocumentType.FAQ.value],
         }

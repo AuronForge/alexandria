@@ -26,7 +26,7 @@ export const ALEXANDRIA_ANSI = {
   blocked: rgb(239, 68, 68),    // #EF4444
 } as const;
 
-export type KnowledgeKind = "playbook" | "learning" | "reference" | "faq";
+export type KnowledgeKind = "playbook" | "learning" | "app_context" | "reference" | "faq";
 export type LifecycleStatus = "canonical" | "validated" | "draft" | "deprecated";
 
 export interface AlexandriaBannerOptions {
@@ -98,6 +98,8 @@ export function formatKindBadge(kind: KnowledgeKind): string {
       return `${sky}[playbook]${RESET}`;
     case "learning":
       return `${gold}[learning]${RESET}`;
+    case "app_context":
+      return `${ice}[app_context]${RESET}`;
     case "reference":
       return `${ice}[reference]${RESET}`;
     case "faq":

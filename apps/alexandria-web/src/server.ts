@@ -1,6 +1,6 @@
 import http from "node:http";
 
-const CORE_URL = process.env.ALEXANDRIA_CORE_URL ?? "http://127.0.0.1:8787";
+const CORE_URL = process.env.ALEXANDRIA_CORE_URL ?? "http://127.0.0.1:4303";
 const PORT = Number(process.env.PORT ?? 3087);
 
 /**

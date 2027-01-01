@@ -53,10 +53,11 @@ def seed_demo_content(store: LocalKnowledgeStore) -> None:
             KnowledgeDocument(
                 id="context/arquitetura-mcp-first",
                 kb="context",
-                type=DocumentType.REFERENCE.value,
+                type=DocumentType.APP_CONTEXT.value,
                 subtype="note",
-                title="Base de Contexto — Arquitetura MCP-First da Alexandria",
-                scope=Scope.GLOBAL.value,
+                title="Contexto de Aplicação — Arquitetura MCP-First da Alexandria",
+                scope=Scope.PROJECT.value,
+                project="alexandria-demo",
                 status=DocumentStatus.VALIDATED.value,
                 tags=["arquitetura", "mcp", "obsidian", "second-brain"],
                 body=(
@@ -101,7 +102,7 @@ def seed_demo_content(store: LocalKnowledgeStore) -> None:
 def create_server(
     store: LocalKnowledgeStore,
     host: str = "127.0.0.1",
-    port: int = 8787,
+    port: int = 4303,
     require_auth: bool = False,
 ) -> ThreadingHTTPServer:
     mcp_server = AlexandriaMCPServer(store)
@@ -160,6 +161,10 @@ def create_server(
 
             if parsed.path == "/api/kbs":
                 self._send_json(HTTPStatus.OK, {"knowledgeBases": [kb.to_dict() for kb in store.list_kbs()]})
+                return
+
+            if parsed.path == "/api/projects":
+                self._send_json(HTTPStatus.OK, {"projects": [p.to_dict() for p in store.list_projects()]})
                 return
 
             if parsed.path == "/api/drafts":
@@ -300,6 +305,22 @@ def create_server(
                 self._send_json(HTTPStatus.OK, {"disconnected": removed, "slug": slug})
                 return
 
+            if parsed.path == "/api/projects":
+                proj_id = str(body.get("project", "")).strip()
+                name = str(body.get("name", "")).strip()
+                if not proj_id or not name:
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Informe o ID e o nome do Espaço de Projeto."})
+                    return
+                created = store.create_project_space(
+                    proj_id,
+                    name,
+                    description=str(body.get("description", "")),
+                    stack=list(body.get("stack", [])),
+                    extra_kbs=list(body.get("extraKbs", [])),
+                )
+                self._send_json(HTTPStatus.CREATED, created)
+                return
+
             if parsed.path == "/api/kbs":
                 slug = str(body.get("slug", "")).strip().lower()
                 name = str(body.get("name", "")).strip()
@@ -346,15 +367,21 @@ def create_server(
                         )
                         return
                 try:
+                    project_val = str(body.get("project", "")).strip() or None
+                    questions_val = [str(q).strip() for q in (body.get("questions") or []) if str(q).strip()]
                     doc = store.save_document(
                         KnowledgeDocument(
                             id="",
                             kb=str(body.get("kb", "learnings")),
                             type=doc_type,
+                            subtype=str(body.get("subtype", "")).strip() or None,
                             title=title,
                             body=content,
+                            scope=Scope.PROJECT.value if project_val else Scope.GLOBAL.value,
+                            project=project_val,
                             status=DocumentStatus.DRAFT.value,
                             tags=list(body.get("tags", [])),
+                            questions=questions_val,
                         )
                     )
                     self._send_json(HTTPStatus.CREATED, {"document": doc.to_dict(summary_only=False)})

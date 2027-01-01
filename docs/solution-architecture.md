@@ -41,7 +41,7 @@ flowchart TB
     AGENTS -->|"MCP stdio"| MCP_STDIO
     AGENTS -->|"MCP Streamable HTTP + Bearer"| HTTP
     USER --> CLI
-    USER -->|"http://127.0.0.1:8787"| HTTP
+    USER -->|"http://127.0.0.1:4303"| HTTP
     USER -.->|"http://127.0.0.1:3087"| WEB
     WEB --> HTTP
     CLI --> SDK --> BRIDGE

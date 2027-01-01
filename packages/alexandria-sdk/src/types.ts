@@ -1,4 +1,4 @@
-export type DocumentType = "playbook" | "learning" | "reference" | "faq";
+export type DocumentType = "playbook" | "learning" | "app_context" | "reference" | "faq";
 export type DocumentStatus = "draft" | "validated" | "canonical" | "deprecated";
 export type KnowledgeBaseKind = "playbooks" | "learnings" | "context" | "obsidian" | "faq" | "mixed";
 

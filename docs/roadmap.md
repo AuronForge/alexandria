@@ -9,8 +9,8 @@
 ```mermaid
 flowchart LR
     V10["v1.0 — MVP Estável ✅\nLocal-First, Obsidian-Native,\nMCP (12 tools), Anti-Entropia,\nUI Unificada AuronForge"]
-    V11["v1.1 — Go-Live & DX\nCI/CD, Auto-Watch Obsidian,\nGrafo de Wikilinks,\nPreview Markdown"]
-    V12["v1.2 — Inteligência Semântica\nEmbeddings Plugáveis,\nBusca Híbrida BM25+Vetores,\nDeduplicação Semântica"]
+    V11["v1.1 — Go-Live, Grafo & DX\nCI/CD, Auto-Watch Obsidian,\nMotor de Grafo Estrutural,\nPreview Markdown"]
+    V12["v1.2 — Inteligência Semântica\nEmbeddings Plugáveis,\nBusca Híbrida + GraphRAG,\nDeduplicação Semântica"]
     V20["v2.0 — AuronForge AI Hub\nIntegração Nativa Ultron\n+ Publicação Minerva\n+ Auto-Curadoria"]
     V30["v3.0 — Escala & Times\nPostgreSQL + pgvector,\nRBAC por KB, Sync Nuvem,\nConectores Externos"]
 
@@ -37,7 +37,7 @@ flowchart LR
 | **Release `v1.0.1` + GitHub + CI** | Merge da UI unificada na `main`, push para GitHub e pipeline GitHub Actions rodando testes Python (`unittest`) e TypeScript (`node --test`) a cada PR. | Alto | Must |
 | **File Watcher para Obsidian** | Monitoramento reativo (watchdog/polling leve) de Vaults conectados para reindexar automaticamente ao salvar uma nota no Obsidian. | Alto | Must |
 | **Editor Markdown com Preview** | Preview renderizado lado a lado (incluindo blocos de código, tabelas e `[[wikilinks]]` clicáveis) no modal de edição e criação. | Médio | Should |
-| **Visualizador de Grafo Local** | Aba/modal leve mostrando conexões entre Playbooks, Learnings, FAQs e notas do Obsidian sobre a textura *Blueprint Grid*. | Médio | Should |
+| **Motor de Grafo de Conhecimento (Estrutural)** | Construção automática de grafos a partir das relações entre arquivos, notas, `[[wikilinks]]`, `#tags`, Espaços de Projetos, `superseded_by` e origem de playbooks (`promoted_from`), com endpoint `/api/graph`, MCP Tool de travessia (`traverse_graph`) e visualizador interativo sobre *Blueprint Grid*. | Muito Alto | Must |
 | **Empacotamento CLI / MCP** | Publicação/instalação simplificada (`pip install -e` + binário `alexandria` no PATH) e assistente `alexandria setup-mcp` para configurar IDEs em 1 comando. | Alto | Should |
 
 ---
@@ -52,6 +52,7 @@ flowchart LR
 | **Chunking Semântico por Headings** | Quebrar documentos longos de referência e notas extensas do Obsidian por seções Markdown (`##`, `###`) preservando contexto do título e da KB. | Alto | Must |
 | **Busca Híbrida (BM25 + Vetores com RRF)** | Combinar SQLite FTS5 (exatidão em erros/comandos) + busca vetorial (semântica PT/EN) via *Reciprocal Rank Fusion*, mantendo latência `< 300ms (p95)`. | Muito Alto | Must |
 | **Deduplicação Semântica** | Evoluir a detecção de duplicatas na captura de `learning` e `faq` de Jaccard lexical para similaridade vetorial com sugestão de merge assistido. | Alto | Should |
+| **Arestas Semânticas & GraphRAG** | Inferir relações implícitas entre notas e arquivos via Embeddings (mesmo sem `[[wikilinks]]`), detectar clusters de conhecimento e combinar busca vetorial + travessia de grafo nas respostas MCP. | Muito Alto | Should |
 | **Clusterização de Lacunas** | Agrupar *zero-result queries* semelhantes no painel de Telemetria para priorizar criação de FAQs de maior impacto. | Médio | Could |
 
 ---
