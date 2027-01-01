@@ -11,6 +11,7 @@
 | [Roadmap de Produto & Evolução Técnica](./roadmap.md) | Horizontes de evolução da `v1.0` até `v3.0` (Go-Live/DX, Embeddings/Busca Híbrida, Integração Ultron/Minerva, PostgreSQL+pgvector e KPIs). |
 | [Planilha de Acompanhamento do Roadmap](./alexandria_roadmap_tracker.xlsx) | Planilha Excel (`.xlsx`) com Dashboard automático (fórmulas `COUNTIF`/`COUNTIFS`), 24 iniciativas com filtros/dropdowns e aba de KPIs. |
 | [Arquitetura da Solução](./solution-architecture.md) | Topologia poliglota *Multi-Repo Ready*, componentes do Core Python, camada MCP, Obsidian-Native, segurança, telemetria e roadmap técnico. |
+| [Guia Rápido — Rodar Localmente](./local-setup.md) | Comandos prontos para subir Web UI (`:4303`), MCP `stdio`, CLI, Gateway Web (`:3087`) e testes locais. |
 | [Guia de Uso Completo](./usage-guide.md) | Como operar a Web UI, conectar Vaults do Obsidian, usar a CLI, o SDK TypeScript, o servidor MCP (`stdio` e `Streamable HTTP`), Tokens por KB, `.alexandriaignore` e `export`/`import`. |
 | [Contratos JSON Schema](../contracts/README.md) | Schemas canônicos compartilhados entre Python e TypeScript. |
 

@@ -15,6 +15,7 @@
 - [Discovery, MVP e Mapa de Priorização](./docs/discovery.md)
 - [Roadmap de Produto & Evolução Técnica](./docs/roadmap.md)
 - [Arquitetura da Solução](./docs/solution-architecture.md)
+- [Guia Rápido — Rodar Localmente](./docs/local-setup.md)
 - [Guia de Uso Completo (Web, Obsidian, CLI, SDK, MCP)](./docs/usage-guide.md)
 - [ADRs — Registros de Decisão Arquitetural](./docs/adrs/)
 
